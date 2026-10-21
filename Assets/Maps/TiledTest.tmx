@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<map version="1.10" tiledversion="1.12.2" orientation="orthogonal" renderorder="right-down" width="60" height="25" tilewidth="16" tileheight="16" infinite="0" nextlayerid="5" nextobjectid="1">
+<map version="1.10" tiledversion="1.12.2" orientation="orthogonal" renderorder="right-down" width="60" height="25" tilewidth="16" tileheight="16" infinite="0" nextlayerid="6" nextobjectid="2">
  <tileset firstgid="1" name="Dungeon" tilewidth="16" tileheight="16" tilecount="187" columns="17">
   <image source="Game_Assets.png" width="272" height="176"/>
  </tileset>
@@ -6050,4 +6050,9 @@
    <tile/>
   </data>
  </layer>
+ <objectgroup id="5" name="Spawn">
+  <object id="1" name="player" x="89.5" y="277.5">
+   <point/>
+  </object>
+ </objectgroup>
 </map>

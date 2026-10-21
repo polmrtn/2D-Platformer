@@ -128,6 +128,9 @@ public:
 	// tiles times tile size) -- used to clamp the camera to the map's edges
 	Vector2D GetMapSizeInPixels();
 
+	// Posición del punto "player" de la capa de objetos "Spawn" del mapa
+	Vector2D GetPlayerSpawn() const;
+
 public:
 	std::string mapFileName;
 	std::string mapPath;
@@ -140,4 +143,7 @@ private:
 
 	// gid del tile -> valor de su propiedad "type" en Tiled ("platform", "damage", "void")
 	std::unordered_map<int, std::string> tileTypes;
+
+	// Posición de spawn del player leída del mapa
+	Vector2D playerSpawn;
 };

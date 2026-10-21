@@ -9,6 +9,7 @@
 #include "Entity.h"
 #include "Item.h"
 #include "Map.h"
+#include "Physics.h"
 
 Scene::Scene() : Module()
 {
@@ -44,6 +45,11 @@ bool Scene::Start()
 
 	// L06: TODO 7: Load the map through the map module
 	Engine::GetInstance().map->Load("Assets/Maps/", "tiledtest.tmx");
+
+	// Colocar al player en el punto de spawn del mapa.
+	// El punto marca los pies, así que el centro del cuerpo va medio sprite más arriba.
+	Vector2D spawn = Engine::GetInstance().map->GetPlayerSpawn();
+	player->pbody->SetPosition((int)spawn.getX(), (int)spawn.getY() - player->texH / 2);
 
 	return true;
 }
