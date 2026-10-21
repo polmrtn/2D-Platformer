@@ -22,7 +22,7 @@ bool Player::Awake()
 	// not player config, and L15 loads it from the map instead. Away from
 	// the left wall (L09's Collisions layer).
 	// L04: TODO 2: Initialize the player's position
-	position = Vector2D(100.0f, 200.0f);
+	position = Vector2D(0.0f, 0.0f);
 	return true;
 }
 
@@ -164,6 +164,14 @@ void Player::OnCollision(PhysBody* physA, PhysBody* physB)
 		LOG("Collision ITEM");
 
 		break;
+
+	case ColliderType::DAMAGE:
+		LOG("Collision DAMAGE");
+		break;
+	case ColliderType::VOID:
+		LOG("Collision VOID");
+		break;
+
 	case ColliderType::UNKNOWN:
 		LOG("Collision UNKNOWN");
 		break;

@@ -175,6 +175,23 @@ bool Map::Load(std::string path, std::string fileName)
 			mapData.layers.push_back(layer);
 		}
 
+		// Leer el punto de spawn del player (capa de objetos "Spawn", objeto "player")
+		for (pugi::xml_node objGroup = mapNode.child("objectgroup"); objGroup; objGroup = objGroup.next_sibling("objectgroup"))
+		{
+			if (std::string(objGroup.attribute("name").as_string()) == "Spawn")
+			{
+				for (pugi::xml_node obj = objGroup.child("object"); obj; obj = obj.next_sibling("object"))
+				{
+					if (std::string(obj.attribute("name").as_string()) == "player")
+					{
+						playerSpawn.setX(obj.attribute("x").as_float());
+						playerSpawn.setY(obj.attribute("y").as_float());
+						LOG("Player spawn: %.0f, %.0f", playerSpawn.getX(), playerSpawn.getY());
+					}
+				}
+			}
+		}
+
 		// L09: TODO 8: Create colliders from map metadata
 		// Replace L08 TODO 3 with a loop that builds one
 		// rectangle collider per collider tile, for any layer whose "Collision"
@@ -289,5 +306,10 @@ Vector2D Map::GetMapSizeInPixels() {
 	mapSize.setX((float)(mapData.width * mapData.tileWidth));
 	mapSize.setY((float)(mapData.height * mapData.tileHeight));
 	return mapSize;
+}
+
+Vector2D Map::GetPlayerSpawn() const
+{
+	return playerSpawn;
 }
 
