@@ -71,6 +71,17 @@ bool Map::PostUpdate()
 bool Map::CleanUp()
 {
 	LOG("Unloading map");
+	return Unload();
+}
+
+// Descarga el mapa actual para poder cargar otro (segundo nivel en el A2)
+bool Map::Unload()
+{
+	// Borrar los cuerpos de física de los colliders
+	for (PhysBody* body : colliders) {
+		Engine::GetInstance().physics->DeletePhysBody(body);
+	}
+	colliders.clear();
 
 	// L06: TODO 2: Unload every tileset's texture
 	for (const auto& tileset : mapData.tilesets) {
@@ -80,7 +91,11 @@ bool Map::CleanUp()
 
 	// L07: TODO 2: Clear the layers
 	mapData.layers.clear();
+
+	// Datos propios del mapa
 	tileTypes.clear();
+	playerSpawn = Vector2D(0.0f, 0.0f);
+	mapLoaded = false;
 
 	return true;
 }
@@ -89,6 +104,8 @@ bool Map::CleanUp()
 bool Map::Load(std::string path, std::string fileName)
 {
 	bool ret = false;
+	// Si ya había un mapa cargado, descargarlo antes de cargar el nuevo
+	if (mapLoaded) Unload();
 
 	// Assigns the name of the map file and the path
 	mapFileName = fileName;
@@ -221,6 +238,7 @@ bool Map::Load(std::string path, std::string fileName)
 																							mapData.tileHeight, 
 																							bodyType::STATIC);
 							body->ctype = ctype;
+							colliders.push_back(body);
 						}
 					}
 				}
