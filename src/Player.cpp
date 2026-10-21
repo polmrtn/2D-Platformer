@@ -44,8 +44,8 @@ bool Player::Start()
 	pickCoinFxId = Engine::GetInstance().audio->LoadFx(parameters.child("audiofx").attribute("path").as_string());
 
 	// L08: TODO 5: Add physics to the player - create the physics body: a CAPSULE (CreateCapsule) with fixed rotation, so the player does not roll
-	pbody = Engine::GetInstance().physics->CreateCircle((int)position.getX() + texW / 2, (int)position.getY() + texH / 2, texW / 2, bodyType::DYNAMIC);
-
+	pbody = Engine::GetInstance().physics->CreateCapsule((int)position.getX()  + texW / 2, (int)position.getY() + texH , texW /1.5, texH / 3, bodyType::DYNAMIC);
+	
 	// L08: TODO 6: Assign player class (using "this") to the listener of the pbody. This makes the Physics module to call the OnCollision method
 	pbody->listener = this;
 
