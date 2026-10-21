@@ -28,6 +28,8 @@ enum class ColliderType {
 	PLAYER,
 	ITEM,
 	PLATFORM,
+	DAMAGE, 
+	VOID,
 	ENEMY,
 	UNKNOWN
 	// ..

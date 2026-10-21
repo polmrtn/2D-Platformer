@@ -80,6 +80,7 @@ bool Map::CleanUp()
 
 	// L07: TODO 2: Clear the layers
 	mapData.layers.clear();
+	tileTypes.clear();
 
 	return true;
 }
@@ -134,6 +135,20 @@ bool Map::Load(std::string path, std::string fileName)
 				LOG("Could not load tileset image %s", (mapPath + imgName).c_str());
 				ret = false;
 			}
+			
+			// Guardar el "type" de cada tile que lo tenga (tileset de colisiones)
+			for (pugi::xml_node tileNode = tilesetNode.child("tile"); tileNode; tileNode = tileNode.next_sibling("tile"))
+			{
+				int localId = tileNode.attribute("id").as_int();
+
+				for (pugi::xml_node prop = tileNode.child("properties").child("property"); prop; prop = prop.next_sibling("property"))
+				{
+					if (std::string(prop.attribute("name").as_string()) == "type")
+					{
+						tileTypes[tileSet.firstGid + localId] = prop.attribute("value").as_string();
+					}
+				}
+			}
 
 			mapData.tilesets.push_back(tileSet);
 		}
@@ -172,14 +187,23 @@ bool Map::Load(std::string path, std::string fileName)
 					for (int j = 0; j < mapData.height; j++) {
 
 						int gid = layer.Get(i, j);
-						if (gid != 0 && gid == colliderGid) {
+						auto typeIt = tileTypes.find(gid);
+
+						if (gid != 0 && typeIt != tileTypes.end()) {
+
+							// Tipo de collider según la propiedad "type" del tile en Tiled
+							ColliderType ctype = ColliderType::UNKNOWN;
+							if (typeIt->second == "platform")    ctype = ColliderType::PLATFORM;
+							else if (typeIt->second == "damage") ctype = ColliderType::DAMAGE;
+							else if (typeIt->second == "void")   ctype = ColliderType::VOID;
+
 							Vector2D mapCoord = MapToWorld(i, j);
 							PhysBody* body = Engine::GetInstance().physics->CreateRectangle((int)mapCoord.getX() + mapData.tileWidth / 2,
 																							(int)mapCoord.getY() + mapData.tileHeight / 2,
 																							mapData.tileWidth, 
 																							mapData.tileHeight, 
 																							bodyType::STATIC);
-							body->ctype = ColliderType::PLATFORM;
+							body->ctype = ctype;
 						}
 					}
 				}
