@@ -32,9 +32,10 @@ public:
 
 	// Declare player parameters
 	float speed = 5.0f;
+	float jumpSpeed = 3.0f;
 	SDL_Texture* texture;
 	int texW, texH;
-
+	bool isGrounded;
 	// L08: TODO 5: Add physics to the player - declare a Physics body
 	PhysBody* pbody = nullptr;
 

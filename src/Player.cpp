@@ -44,8 +44,8 @@ bool Player::Start()
 	pickCoinFxId = Engine::GetInstance().audio->LoadFx(parameters.child("audiofx").attribute("path").as_string());
 
 	// L08: TODO 5: Add physics to the player - create the physics body: a CAPSULE (CreateCapsule) with fixed rotation, so the player does not roll
-	pbody = Engine::GetInstance().physics->CreateCircle((int)position.getX() + texW / 2, (int)position.getY() + texH / 2, texW / 2, bodyType::DYNAMIC);
-
+	pbody = Engine::GetInstance().physics->CreateCapsule((int)position.getX()  + texW / 2, (int)position.getY() + texH , texW /1.5, texH / 3, bodyType::DYNAMIC);
+	
 	// L08: TODO 6: Assign player class (using "this") to the listener of the pbody. This makes the Physics module to call the OnCollision method
 	pbody->listener = this;
 
@@ -60,7 +60,7 @@ bool Player::Update(float dt)
 	// L08: TODO 5: Add physics to the player - updated player position using physics
 
 	velocity = Engine::GetInstance().physics->GetLinearVelocity(pbody);
-	velocity = { 0, velocity.y }; // Reset horizontal velocity by default, this way the player stops when no key is pressed
+	velocity.x = 0; // Reset horizontal velocity by default, this way the player stops when no key is pressed
 
 	// L10: TODO 7: Default to the "idle" animation; a key below overrides it
 	anims.SetCurrent("idle");
@@ -76,7 +76,16 @@ bool Player::Update(float dt)
 		// L10: TODO 7: Switch to the "move" animation
 		anims.SetCurrent("move");
 	}
+	if (Engine::GetInstance().input->GetKey(SDL_SCANCODE_W) == KEY_REPEAT && isGrounded) {
+		if (isGrounded)
+		{
+			velocity.y = -jumpSpeed;   
+			isGrounded = false;
+		}
+		
+		
 
+	}
 	// Apply velocity via helper
 	Engine::GetInstance().physics->SetLinearVelocity(pbody, velocity);
 
@@ -140,7 +149,9 @@ void Player::OnCollision(PhysBody* physA, PhysBody* physB)
 	switch (physB->ctype)
 	{
 	case ColliderType::PLATFORM:
-		LOG("Collision PLATFORM");
+		LOG("Collision PLATFORM %d", isGrounded);
+		isGrounded = true;
+		
 		break;
 	case ColliderType::ITEM:
 		
@@ -157,6 +168,7 @@ void Player::OnCollision(PhysBody* physA, PhysBody* physB)
 		LOG("Collision UNKNOWN");
 		break;
 	default:
+		isGrounded = false;
 		break;
 	}
 }
