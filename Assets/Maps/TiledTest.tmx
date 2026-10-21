@@ -5,6 +5,21 @@
  </tileset>
  <tileset firstgid="188" name="MapMetadata16" tilewidth="16" tileheight="16" tilecount="3" columns="3">
   <image source="MapMetadata16.png" width="48" height="16"/>
+  <tile id="0">
+   <properties>
+    <property name="type" value="platform"/>
+   </properties>
+  </tile>
+  <tile id="1">
+   <properties>
+    <property name="type" value="damage"/>
+   </properties>
+  </tile>
+  <tile id="2">
+   <properties>
+    <property name="type" value="void"/>
+   </properties>
+  </tile>
  </tileset>
  <layer id="1" name="Background" width="60" height="25">
   <properties>

@@ -5,6 +5,7 @@
 #include <SDL3/SDL_rect.h>
 #include <string>
 #include <vector>
+#include <unordered_map>
 
 struct SDL_Texture;
 
@@ -137,6 +138,6 @@ private:
 	// L06: TODO 1: Declare a MapData member to hold the parsed map
 	MapData mapData;
 
-	// L09: TODO 8: Create colliders from map metadata
-	int colliderGid = 188; // The gid of the tile that represents a collider in the tileset
+	// gid del tile -> valor de su propiedad "type" en Tiled ("platform", "damage", "void")
+	std::unordered_map<int, std::string> tileTypes;
 };
