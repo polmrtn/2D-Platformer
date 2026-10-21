@@ -138,5 +138,5 @@ private:
 	MapData mapData;
 
 	// L09: TODO 8: Create colliders from map metadata
-	int colliderGid = 49; // The gid of the tile that represents a collider in the tileset
+	int colliderGid = 188; // The gid of the tile that represents a collider in the tileset
 };
