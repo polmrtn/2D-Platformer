@@ -17,7 +17,11 @@
     <fullscreen_window value="false"/>
   </window>
 
-  <!-- L10: TODO 4: Add a <player> section: texture path, animations tsx
+	<scene>
+		<map path="Assets/Maps/" name="TiledTest.tmx"/>
+	</scene>
+
+	<!-- L10: TODO 4: Add a <player> section: texture path, animations tsx
        path, movement speed, frame width/height -->
 	<entitymanager>
 		<player>

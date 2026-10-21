@@ -43,8 +43,10 @@ bool Scene::Start()
 {
 	//Engine::GetInstance().audio->PlayMusic("Assets/Audio/Music/level-iv-339695.wav");
 
-	// L06: TODO 7: Load the map through the map module
-	Engine::GetInstance().map->Load("Assets/Maps/", "tiledtest.tmx");
+	// Ruta y nombre del mapa leídos de config.xml (<scene><map .../></scene>)
+	std::string mapPath = configParameters.child("map").attribute("path").as_string();
+	std::string mapName = configParameters.child("map").attribute("name").as_string();
+	Engine::GetInstance().map->Load(mapPath, mapName);
 
 	// Colocar al player en el punto de spawn del mapa.
 	// El punto marca los pies, así que el centro del cuerpo va medio sprite más arriba.
@@ -63,24 +65,6 @@ bool Scene::PreUpdate()
 // Called each loop iteration
 bool Scene::Update(float dt)
 {
-	// L03: TODO 3: Make the camera movement independent of framerate.
-	//   - Declare a camSpeed of 200.0f (pixels per second).
-	//   - Multiply camSpeed by dt before adding/subtracting it below.
-	//   - camera.x / camera.y are float (SDL_FRect), so just assign the result.
-	float camSpeed = 200.0f;
-
-	if(Engine::GetInstance().input->GetKey(SDL_SCANCODE_UP) == KEY_REPEAT)
-		Engine::GetInstance().render->camera.y -= camSpeed * dt;
-
-	if(Engine::GetInstance().input->GetKey(SDL_SCANCODE_DOWN) == KEY_REPEAT)
-		Engine::GetInstance().render->camera.y += camSpeed * dt;
-
-	if(Engine::GetInstance().input->GetKey(SDL_SCANCODE_LEFT) == KEY_REPEAT)
-		Engine::GetInstance().render->camera.x -= camSpeed * dt;
-
-	if(Engine::GetInstance().input->GetKey(SDL_SCANCODE_RIGHT) == KEY_REPEAT)
-		Engine::GetInstance().render->camera.x += camSpeed * dt;
-
 	return true;
 }
 

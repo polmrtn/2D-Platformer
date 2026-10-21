@@ -9,6 +9,8 @@
 
 struct SDL_Texture;
 
+class PhysBody;
+
 // L09: TODO 5: Define properties struct
 struct Properties
 {
@@ -115,6 +117,9 @@ public:
 	// Load new map
 	bool Load(std::string path, std::string mapFileName);
 
+	// Descarga el mapa actual: colliders, texturas, capas y datos
+	bool Unload();
+
 	// L07: TODO 8: Translate tile coordinates (i, j) into world (pixel) coordinates
 	Vector2D MapToWorld(int i, int j) const;
 
@@ -146,4 +151,7 @@ private:
 
 	// Posición de spawn del player leída del mapa
 	Vector2D playerSpawn;
+
+	// Cuerpos de física creados para este mapa, para poder borrarlos al descargarlo
+	std::vector<PhysBody*> colliders;
 };
