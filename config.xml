@@ -10,7 +10,7 @@
   </render>
 
   <window>
-    <resolution width="1280" height="720" scale="1"/>
+    <resolution width="1280" height="720" scale="2"/>
     <fullscreen value="false"/>
     <borderless value="false"/>
     <resizable value="false"/>
@@ -21,10 +21,10 @@
        path, movement speed, frame width/height -->
 	<entitymanager>
 		<player>
-			<texture path="Assets/Textures/player2_spritesheet.png"/>
-			<animations tsx="Assets/Textures/player2_spritesheet.tsx"/>
+			<texture path="Assets/Textures/player_sprites.png"/>
+			<animations tsx="Assets/Textures/player.tsx"/>
 			<movement speed="4.0"/>
-			<frame width="32" height="32"/>
+			<frame width="16" height="16"/>
 			<audiofx path="Assets/Audio/Fx/coin-collision-sound-342335.wav"/>
 		</player>		
 	</entitymanager>

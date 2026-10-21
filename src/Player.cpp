@@ -22,7 +22,7 @@ bool Player::Awake()
 	// not player config, and L15 loads it from the map instead. Away from
 	// the left wall (L09's Collisions layer).
 	// L04: TODO 2: Initialize the player's position
-	position = Vector2D(300.0f, 300.0f);
+	position = Vector2D(100.0f, 200.0f);
 	return true;
 }
 
@@ -37,7 +37,7 @@ bool Player::Start()
 	texH = parameters.child("frame").attribute("height").as_int();
 
 	// L10: TODO 5: Load this entity's animations from a TSX and set the current animation to "idle".
-	anims.LoadFromTSX(parameters.child("animations").attribute("tsx").as_string(), { {0, "idle"}, {11, "move"}, {22, "jump"} });
+	anims.LoadFromTSX(parameters.child("animations").attribute("tsx").as_string(), { {0, "idle"}, {4, "move"}, {8, "jump"} });
 	anims.SetCurrent("idle");
 
 	// Initialize audio effect
