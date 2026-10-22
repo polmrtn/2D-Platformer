@@ -76,15 +76,12 @@ bool Player::Update(float dt)
 		// L10: TODO 7: Switch to the "move" animation
 		anims.SetCurrent("move");
 	}
-	if (Engine::GetInstance().input->GetKey(SDL_SCANCODE_W) == KEY_REPEAT && isGrounded) {
+	if (Engine::GetInstance().input->GetKey(SDL_SCANCODE_SPACE) == KEY_REPEAT && isGrounded) {
 		if (isGrounded)
 		{
 			velocity.y = -jumpSpeed;   
 			isGrounded = false;
 		}
-		
-		
-
 	}
 	// Apply velocity via helper
 	Engine::GetInstance().physics->SetLinearVelocity(pbody, velocity);
