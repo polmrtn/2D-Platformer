@@ -4,7 +4,7 @@
 #include <string>
 #include "Vector2D.h"
 #include "pugixml.hpp"
-
+#include <box2d/box2d.h>
 // L08: TODO 2: Add Physics Module
 // Add forward declaration to avoid circular dependency
 class PhysBody;
@@ -70,6 +70,8 @@ public:
 	virtual void OnCollision(PhysBody* physA, PhysBody* physB) {}
 	virtual void OnCollisionEnd(PhysBody* physA, PhysBody* physB) {}
 
+	virtual void OnSensorBegin(b2ShapeId sensor, PhysBody* other) {}
+	virtual void OnSensorEnd(b2ShapeId sensor, PhysBody* other) {}
 	void Enable()
 	{
 		if (!active)

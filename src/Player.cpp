@@ -45,6 +45,7 @@ bool Player::Start()
 
 	// L08: TODO 5: Add physics to the player - create the physics body: a CAPSULE (CreateCapsule) with fixed rotation, so the player does not roll
 	pbody = Engine::GetInstance().physics->CreateCapsule((int)position.getX()  + texW / 2, (int)position.getY() + texH , texW /1.5, texH / 3, bodyType::DYNAMIC);
+
 	
 	// L08: TODO 6: Assign player class (using "this") to the listener of the pbody. This makes the Physics module to call the OnCollision method
 	pbody->listener = this;
@@ -52,6 +53,8 @@ bool Player::Start()
 	// L08: TODO 7: Assign collider type
 	pbody->ctype = ColliderType::PLAYER;
 
+	//setea feetsensor y crea un sensor, el sensor se guarda en la variable feetsensor para usos recreativos mas adelante
+	feetSensor = Engine::GetInstance().physics->AddSensorShape(pbody, (int)position.getX() + texW / 2, (int)position.getY() + texH, texW / 1.5, texH / 3);
 	return true;
 }
 
@@ -62,8 +65,8 @@ bool Player::Update(float dt)
 	velocity = Engine::GetInstance().physics->GetLinearVelocity(pbody);
 	velocity.x = 0; // Reset horizontal velocity by default, this way the player stops when no key is pressed
 
-	// L10: TODO 7: Default to the "idle" animation; a key below overrides it
-	
+	//es grounded cuando la velocidad es < 0
+	isGrounded = (fabs(velocity.y) < 0.01f);
 
 	// Move left/right
 	PlayerInput();
@@ -130,10 +133,11 @@ void Player::OnCollision(PhysBody* physA, PhysBody* physB)
 	// Handle collision with other physics bodies
 	// For example, if the player collides with an item, you can implement logic here
 	switch (physB->ctype)
-	{
+	{ 
 	case ColliderType::PLATFORM:
 		LOG("Collision PLATFORM %d", isGrounded);
-		isGrounded = true;
+		
+		
 		
 		break;
 	case ColliderType::ITEM:
@@ -163,6 +167,16 @@ void Player::OnCollision(PhysBody* physA, PhysBody* physB)
 		break;
 	}
 }
+void Player::OnSensorBegin(b2ShapeId sensor, PhysBody* other)
+{
+	switch (other->ctype) {
+	case ColliderType::PLATFORM:
+			isGrounded = true;
+			break;
+		default:
+			break;
+	}
+}
 
 void Player::PlayerInput() {
 
@@ -178,7 +192,7 @@ void Player::PlayerInput() {
 		isReversed = false;
 
 	}
-	if (Engine::GetInstance().input->GetKey(SDL_SCANCODE_SPACE) == KEY_REPEAT && isGrounded) {
+	if (Engine::GetInstance().input->GetKey(SDL_SCANCODE_SPACE) == KEY_DOWN && isGrounded) {
 		if (isGrounded)
 		{
 			velocity.y = -jumpSpeed;

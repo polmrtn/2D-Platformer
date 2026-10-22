@@ -229,9 +229,9 @@ PhysBody* Physics::CreateChain(int x, int y, int* points, int size, bodyType typ
 	return pbody;
 }
 
-void Physics::AddSensorShape(PhysBody* p, int offsetX, int offsetY, int w, int h)
+b2ShapeId Physics::AddSensorShape(PhysBody* p, int offsetX, int offsetY, int w, int h)
 {
-	if (!p || B2_IS_NULL(p->body)) return;
+	if (!p || B2_IS_NULL(p->body)) return b2_nullShapeId;   
 
 	const b2Vec2 center = { PIXEL_TO_METERS(offsetX), PIXEL_TO_METERS(offsetY) };
 	const b2Polygon box = b2MakeOffsetBox(PIXEL_TO_METERS(w) * 0.5f, PIXEL_TO_METERS(h) * 0.5f, center, b2Rot_identity);
@@ -241,7 +241,7 @@ void Physics::AddSensorShape(PhysBody* p, int offsetX, int offsetY, int w, int h
 	sdef.enableContactEvents = true;
 	sdef.enableSensorEvents = true;
 
-	b2CreatePolygonShape(p->body, &sdef, &box);
+	return b2CreatePolygonShape(p->body, &sdef, &box);     
 }
 
 //
