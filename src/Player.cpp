@@ -63,29 +63,11 @@ bool Player::Update(float dt)
 	velocity.x = 0; // Reset horizontal velocity by default, this way the player stops when no key is pressed
 
 	// L10: TODO 7: Default to the "idle" animation; a key below overrides it
-	anims.SetCurrent("idle");
+	
 
 	// Move left/right
-	if (Engine::GetInstance().input->GetKey(SDL_SCANCODE_A) == KEY_REPEAT) {
-		velocity.x = -speed;
-		// L10: TODO 7: Switch to the "move" animation
-		anims.SetCurrent("move");
-	}
-	if (Engine::GetInstance().input->GetKey(SDL_SCANCODE_D) == KEY_REPEAT) {
-		velocity.x = speed;
-		// L10: TODO 7: Switch to the "move" animation
-		anims.SetCurrent("move");
-	}
-	if (Engine::GetInstance().input->GetKey(SDL_SCANCODE_W) == KEY_REPEAT && isGrounded) {
-		if (isGrounded)
-		{
-			velocity.y = -jumpSpeed;   
-			isGrounded = false;
-		}
-		
-		
-
-	}
+	PlayerInput();
+	PlayerAnimation();
 	// Apply velocity via helper
 	Engine::GetInstance().physics->SetLinearVelocity(pbody, velocity);
 
@@ -117,7 +99,8 @@ bool Player::Draw()
 
 	// L10: TODO 6: Draw the current animation frame instead of the whole spritesheet
 	SDL_Rect currentFrame = anims.GetCurrentFrame();
-	Engine::GetInstance().render->DrawTexture(texture, (int)position.getX() - texW / 2, (int)position.getY() - texH / 2, &currentFrame);
+	Engine::GetInstance().render->DrawTexture(texture, (int)position.getX() - texW / 2, (int)position.getY() - texH / 2,&currentFrame, isReversed);
+
 
 	return true;
 }
@@ -179,4 +162,40 @@ void Player::OnCollision(PhysBody* physA, PhysBody* physB)
 		isGrounded = false;
 		break;
 	}
+}
+
+void Player::PlayerInput() {
+
+	
+	if (Engine::GetInstance().input->GetKey(SDL_SCANCODE_A) == KEY_REPEAT) {
+		velocity.x = -speed;
+		isMoving = true;
+		isReversed = true;
+	}
+	if (Engine::GetInstance().input->GetKey(SDL_SCANCODE_D) == KEY_REPEAT) {
+		velocity.x = speed;
+		isMoving = true;
+		isReversed = false;
+
+	}
+	if (Engine::GetInstance().input->GetKey(SDL_SCANCODE_SPACE) == KEY_REPEAT && isGrounded) {
+		if (isGrounded)
+		{
+			velocity.y = -jumpSpeed;
+			isGrounded = false;
+		}
+
+}
+}
+
+void Player::PlayerAnimation() {
+	if (velocity.x == 0) {
+		anims.SetCurrent("idle");
+	}
+	else if (velocity.x != 0 && isMoving) {
+		
+		anims.SetCurrent("move");
+		
+	}
+
 }
