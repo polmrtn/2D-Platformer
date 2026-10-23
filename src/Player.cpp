@@ -54,7 +54,7 @@ bool Player::Start()
 	pbody->ctype = ColliderType::PLAYER;
 
 	//setea feetsensor y crea un sensor, el sensor se guarda en la variable feetsensor para usos recreativos mas adelante
-	feetSensor = Engine::GetInstance().physics->AddSensorShape(pbody, (int)position.getX() + texW / 2, (int)position.getY() + texH, texW / 1.5, texH / 3);
+	feetSensor = Engine::GetInstance().physics->AddSensorShape(pbody, (int)position.getX() , (int)position.getY() + texW/2 , texW / 4, texH / 3);
 	return true;
 }
 
