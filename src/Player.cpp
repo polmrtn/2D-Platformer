@@ -66,7 +66,7 @@ bool Player::Update(float dt)
 	velocity.x = 0; // Reset horizontal velocity by default, this way the player stops when no key is pressed
 
 	//es grounded cuando la velocidad es < 0
-	isGrounded = (fabs(velocity.y) < 0.01f);
+	
 
 	// Move left/right
 	PlayerInput();
@@ -163,7 +163,7 @@ void Player::OnCollision(PhysBody* physA, PhysBody* physB)
 		LOG("Collision UNKNOWN");
 		break;
 	default:
-		isGrounded = false;
+		
 		break;
 	}
 }
@@ -171,9 +171,12 @@ void Player::OnSensorBegin(b2ShapeId sensor, PhysBody* other)
 {
 	switch (other->ctype) {
 	case ColliderType::PLATFORM:
-			isGrounded = true;
+		isGrounded = true;
+		LOG("%d", isGrounded);
 			break;
-		default:
+
+	
+	default:
 			break;
 	}
 }
@@ -193,13 +196,11 @@ void Player::PlayerInput() {
 
 	}
 	if (Engine::GetInstance().input->GetKey(SDL_SCANCODE_SPACE) == KEY_DOWN && isGrounded) {
-		if (isGrounded)
-		{
 			velocity.y = -jumpSpeed;
 			isGrounded = false;
-		}
 
-}
+
+     }
 }
 
 void Player::PlayerAnimation() {

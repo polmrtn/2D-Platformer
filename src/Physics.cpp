@@ -152,9 +152,8 @@ PhysBody* Physics::CreateCapsule(int x, int y, int width, int height, bodyType t
 	def.type = ToB2Type(type);
 	def.position = { PIXEL_TO_METERS(x), PIXEL_TO_METERS(y) };
 	def.fixedRotation = true; // character bodies don't tip over
-
+	
 	b2BodyId b = b2CreateBody(world, &def);
-
 	const float radius = PIXEL_TO_METERS(width) * 0.5f;
 	const float segmentHalfLength = PIXEL_TO_METERS(height - width) * 0.5f;
 
@@ -167,9 +166,10 @@ PhysBody* Physics::CreateCapsule(int x, int y, int width, int height, bodyType t
 	sdef.density = 1.0f;
 	sdef.enableContactEvents = true;
 	sdef.enableSensorEvents = true;
+	sdef.material.friction = 0;
 
 	b2CreateCapsuleShape(b, &sdef, &capsule);
-
+	
 	PhysBody* pbody = new PhysBody();
 	pbody->body = b;
 	b2Body_SetUserData(b, ToUserData(pbody));

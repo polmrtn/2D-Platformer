@@ -40,6 +40,7 @@ public:
 	// Declare player parameters
 	float speed = 2.0f;
 	float jumpSpeed = 3.0f;
+
 	SDL_Texture* texture;
 	int texW, texH;
 	bool isGrounded;
