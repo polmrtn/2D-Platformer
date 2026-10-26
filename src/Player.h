@@ -28,21 +28,27 @@ public:
 	void PlayerInput();
 
 	void PlayerAnimation();
+	
 
 	// L08: TODO 6: Define OnCollision function for the player.
 	void OnCollision(PhysBody* physA, PhysBody* physB);
+	void OnSensorBegin(b2ShapeId sensor, PhysBody* other) override;
+	
 
 public:
 
 	// Declare player parameters
 	float speed = 2.0f;
 	float jumpSpeed = 3.0f;
+
 	SDL_Texture* texture;
 	int texW, texH;
 	bool isGrounded;
 	bool isMoving;
 	// L08: TODO 5: Add physics to the player - declare a Physics body
 	PhysBody* pbody = nullptr;
+	b2ShapeId feetSensor;
+	
 
 
 private:
