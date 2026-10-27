@@ -72,15 +72,14 @@ bool Physics::PreUpdate()
 	{
 		const b2SensorBeginTouchEvent& e = sensorEvents.beginEvents[i];
 		if (!b2Shape_IsValid(e.sensorShapeId) || !b2Shape_IsValid(e.visitorShapeId)) continue;
-		BeginContact(e.sensorShapeId, e.visitorShapeId);
+		OnSensorBegin(e.sensorShapeId, BodyToPhys(b2Shape_GetBody(e.visitorShapeId)));
 	}
 	for (int i = 0; i < sensorEvents.endCount; ++i)
 	{
 		const b2SensorEndTouchEvent& e = sensorEvents.endEvents[i];
 		if (!b2Shape_IsValid(e.sensorShapeId) || !b2Shape_IsValid(e.visitorShapeId)) continue;
-		EndContact(e.sensorShapeId, e.visitorShapeId);
+		OnSensorEnd(e.sensorShapeId, BodyToPhys(b2Shape_GetBody(e.visitorShapeId)));
 	}
-
 	// --- Contacts (non-sensor) ---
 	const b2ContactEvents contactEvents = b2World_GetContactEvents(world);
 	for (int i = 0; i < contactEvents.beginCount; ++i)
@@ -340,6 +339,24 @@ void Physics::EndContact(b2ShapeId shapeA, b2ShapeId shapeB)
 	if (physA->listener && !IsPendingToDelete(physA)) physA->listener->OnCollisionEnd(physA, physB);
 	if (physB->listener && !IsPendingToDelete(physB)) physB->listener->OnCollisionEnd(physB, physA);
 }
+void Physics::OnSensorBegin(b2ShapeId sensor, PhysBody* visitor)
+{
+	if (!visitor || !b2Shape_IsValid(sensor)) return;
+	PhysBody* owner = BodyToPhys(b2Shape_GetBody(sensor));   // dueño del sensor (el jugador)
+	if (!owner || IsPendingToDelete(owner) || IsPendingToDelete(visitor)) return;
+	if (owner->listener) owner->listener->OnSensorBegin(sensor, visitor);
+}
+
+void Physics::OnSensorEnd(b2ShapeId sensor, PhysBody* visitor)
+{
+	if (!visitor || !b2Shape_IsValid(sensor)) return;
+	PhysBody* owner = BodyToPhys(b2Shape_GetBody(sensor));
+	if (!owner || IsPendingToDelete(owner) || IsPendingToDelete(visitor)) return;
+	if (owner->listener) owner->listener->OnSensorEnd(sensor, visitor);
+}
+
+
+
 
 void Physics::DeletePhysBody(PhysBody* physBody)
 {

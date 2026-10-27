@@ -180,6 +180,10 @@ void Player::OnSensorBegin(b2ShapeId sensor, PhysBody* other)
 			break;
 	}
 }
+void Player::OnSensorEnd(b2ShapeId sensor, PhysBody* other)
+{
+	
+}
 
 void Player::PlayerInput() {
 

@@ -33,7 +33,7 @@ public:
 	// L08: TODO 6: Define OnCollision function for the player.
 	void OnCollision(PhysBody* physA, PhysBody* physB);
 	void OnSensorBegin(b2ShapeId sensor, PhysBody* other) override;
-	
+	void OnSensorEnd(b2ShapeId sensor, PhysBody* other) override;
 
 public:
 
