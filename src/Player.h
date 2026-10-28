@@ -15,6 +15,8 @@ public:
 
 	virtual ~Player();
 
+	void Load();
+
 	bool Awake();
 
 	bool Start();
@@ -25,10 +27,13 @@ public:
 
 	bool CleanUp();
 
+	void Death();
+
 	void PlayerInput();
 
 	void PlayerAnimation();
 	
+	void Respawn();
 
 	// L08: TODO 6: Define OnCollision function for the player.
 	void OnCollision(PhysBody* physA, PhysBody* physB);
@@ -38,8 +43,8 @@ public:
 public:
 
 	// Declare player parameters
-	float speed = 2.0f;
-	float jumpSpeed = 3.0f;
+	float speed = 0.0f;
+	float jumpSpeed = 0.0;
 
 	SDL_Texture* texture;
 	int texW, texH;
@@ -56,6 +61,7 @@ private:
 	// Audio fx
 	int pickCoinFxId;
 	bool isReversed;
+	bool isDead;
 	// L10: TODO 5: Player's animation clips, loaded from a TSX in Start()
 	AnimationSet anims;
 };

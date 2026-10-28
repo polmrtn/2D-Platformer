@@ -152,3 +152,15 @@ bool AnimationSet::Has(const std::string& name) const
 {
 	return clips.find(name) != clips.end();
 }
+
+void AnimationSet::SetLoop(const std::string& name, bool loop)
+{
+	auto it = clips.find(name);
+	if (it != clips.end()) it->second.SetLoop(loop);
+}
+
+bool AnimationSet::HasFinished(const std::string& name) const
+{
+	auto it = clips.find(name);
+	return it != clips.end() && it->second.HasFinishedOnce();
+}
