@@ -72,6 +72,7 @@ bool Player::Update(float dt)
 	// Move left/right
 	PlayerInput();
 	PlayerAnimation();
+
 	// Apply velocity via helper
 	Engine::GetInstance().physics->SetLinearVelocity(pbody, velocity);
 
@@ -134,8 +135,13 @@ bool Player::CleanUp()
 	return true;
 }
 void Player::Death() {
-	if (anims.HasFinished("move")) {
-		(*this).pbody->listener->Destroy();
+	if (anims.HasFinished("move") && isDead) {
+		Vector2D spawn = Engine::GetInstance().map->GetPlayerSpawn();
+		pbody->SetPosition((int)spawn.getX(), (int)spawn.getY() - texH / 2);
+		Engine::GetInstance().physics->SetLinearVelocity(pbody, 0, 0);
+		anims.SetLoop("move", true);   
+		anims.SetCurrent("idle");
+		isDead = false;
 	}
 }
 
@@ -167,6 +173,7 @@ void Player::OnCollision(PhysBody* physA, PhysBody* physB)
 	case ColliderType::DAMAGE:
 		LOG("Collision DAMAGE");
 		isDead = true;
+		Death();
 		break;
 	case ColliderType::VOID:
 		LOG("Collision VOID");
@@ -221,6 +228,11 @@ void Player::PlayerInput() {
 }
 
 void Player::PlayerAnimation() {
+	if (isDead) {
+		anims.SetLoop("move", false);
+		anims.SetCurrent("move");   
+		return;                    
+	}
 	if (velocity.x == 0) {
 		anims.SetCurrent("idle");
 	}
@@ -228,12 +240,7 @@ void Player::PlayerAnimation() {
 		
 		anims.SetCurrent("move");
 	}
-	if (isDead) {
-		anims.SetLoop("move", false);
-		anims.SetCurrent("move");
-		
-
-	}
+	
 
 }
 void Player::Respawn() {
