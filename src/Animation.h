@@ -49,6 +49,8 @@ public:
 	const SDL_Rect& GetCurrentFrame() const;
 	const std::string& GetCurrentName() const;
 	bool Has(const std::string& name) const;
+	void SetLoop(const std::string& name, bool loop);
+	bool HasFinished(const std::string& name) const;
 
 private:
 	int tileWidth = 0;

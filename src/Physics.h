@@ -91,6 +91,9 @@ public:
 	void BeginContact(b2ShapeId shapeA, b2ShapeId shapeB);
 	void EndContact(b2ShapeId shapeA, b2ShapeId shapeB);
 
+
+	void OnSensorBegin(b2ShapeId sensor, PhysBody* body);
+	void OnSensorEnd(b2ShapeId sensor, PhysBody* body);
 	void DeletePhysBody(PhysBody* physBody);
 	bool IsPendingToDelete(PhysBody* physBody);
 
