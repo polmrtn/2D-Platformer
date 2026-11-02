@@ -60,12 +60,14 @@ bool Player::Update(float dt)
 	velocity = Engine::GetInstance().physics->GetLinearVelocity(pbody);
 	velocity.x = 0; // Reset horizontal velocity by default, this way the player stops when no key is pressed
 
-	//es grounded cuando la velocidad es < 0
-	
-
 	HandleInput();
-	Move();
-	Jump();
+
+	if (godMode) GodModeMove();
+	else {
+		Move();
+		Jump();
+	}
+
 	UpdateAnimation();
 
 	// Apply velocity via helper
@@ -101,6 +103,7 @@ void Player::Load() {
 	pugi::xml_node movement = parameters.child("movement");
 	speed = movement.attribute("speed").as_float(speed);         
 	jumpSpeed = movement.attribute("jumpSpeed").as_float(jumpSpeed);
+	godSpeed = movement.attribute("godSpeed").as_float(godSpeed);
 
 	texture = Engine::GetInstance().textures->Load(parameters.child("texture").attribute("path").as_string());
 	texW = parameters.child("frame").attribute("width").as_int();
@@ -168,9 +171,8 @@ void Player::OnCollision(PhysBody* physA, PhysBody* physB)
 
 	case ColliderType::VOID:
 	case ColliderType::DAMAGE:
-		LOG("Collision DAMAGE");
-		isDead = true;
-		Death();
+		LOG("Collision DAMAGE/VOID");
+		if (!godMode) isDead = true;
 		break;
 
 	case ColliderType::UNKNOWN:
@@ -207,6 +209,11 @@ void Player::OnSensorEnd(b2ShapeId sensor, PhysBody* other)
 // Solo lee el teclado y guarda la intenci�n del jugador
 void Player::HandleInput()
 {
+	// F10: activar / desactivar god mode
+	if (Engine::GetInstance().input->GetKey(SDL_SCANCODE_F10) == KEY_DOWN) {
+		ToggleGodMode();
+	}
+
 	moveDir = 0;
 	if (Engine::GetInstance().input->GetKey(SDL_SCANCODE_A) == KEY_REPEAT) moveDir -= 1;
 	if (Engine::GetInstance().input->GetKey(SDL_SCANCODE_D) == KEY_REPEAT) moveDir += 1;
@@ -279,4 +286,29 @@ void Player::Respawn() {
 
 	//setea feetsensor y crea un sensor, el sensor se guarda en la variable feetsensor para usos recreativos mas adelante
 	feetSensor = Engine::GetInstance().physics->AddSensorShape(pbody, (int)position.getX(), (int)position.getY() + texW / 2, texW / 4, texH / 3);
+}
+
+// F10: activa / desactiva el god mode
+void Player::ToggleGodMode()
+{
+	godMode = !godMode;
+
+	// Sin gravedad en god mode; gravedad normal al salir
+	b2Body_SetGravityScale(pbody->body, godMode ? 0.0f : 1.0f);
+
+	// Parar al player para que no siga con la velocidad que llevaba
+	Engine::GetInstance().physics->SetLinearVelocity(pbody, 0, 0);
+
+	LOG("God mode: %s", godMode ? "on" : "off");
+}
+
+// Movimiento libre en god mode: W/A/S/D en las cuatro direcciones
+void Player::GodModeMove()
+{
+	velocity = { 0.0f, 0.0f };
+
+	if (Engine::GetInstance().input->GetKey(SDL_SCANCODE_A) == KEY_REPEAT) { velocity.x = -godSpeed; isReversed = true; }
+	if (Engine::GetInstance().input->GetKey(SDL_SCANCODE_D) == KEY_REPEAT) { velocity.x = godSpeed;  isReversed = false; }
+	if (Engine::GetInstance().input->GetKey(SDL_SCANCODE_W) == KEY_REPEAT) velocity.y = -godSpeed;
+	if (Engine::GetInstance().input->GetKey(SDL_SCANCODE_S) == KEY_REPEAT) velocity.y = godSpeed;
 }
