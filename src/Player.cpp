@@ -211,7 +211,7 @@ void Player::OnSensorEnd(b2ShapeId sensor, PhysBody* other)
 		}
 }
 
-// Solo lee el teclado y guarda la intenci�n del jugador
+// Solo lee el teclado y guarda la intenciï¿½n del jugador
 void Player::HandleInput()
 {
 	// F10: activar / desactivar god mode
@@ -226,18 +226,18 @@ void Player::HandleInput()
 	jumpRequested = (Engine::GetInstance().input->GetKey(SDL_SCANCODE_SPACE) == KEY_DOWN);
 }
 
-// Velocidad horizontal seg�n la direcci�n pedida
+// Velocidad horizontal segï¿½n la direcciï¿½n pedida
 void Player::Move()
 {
 	velocity.x = moveDir * speed;
 	isMoving = (moveDir != 0);
 
-	// El sprite mira hacia donde anda; si est� quieto, mantiene la �ltima direcci�n
+	// El sprite mira hacia donde anda; si estï¿½ quieto, mantiene la ï¿½ltima direcciï¿½n
 	if (moveDir < 0) isReversed = true;
 	else if (moveDir > 0) isReversed = false;
 }
 
-// Salta solo si se ha pedido y est� tocando el suelo
+// Salta solo si se ha pedido y estï¿½ tocando el suelo
 void Player::Jump()
 {
 	if (jumpRequested && isGrounded) {
