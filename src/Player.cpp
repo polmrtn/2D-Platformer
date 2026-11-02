@@ -33,13 +33,7 @@ bool Player::Start()
 	// the real texture (a spritesheet) would return the whole sheet's size,
 	// not one frame's.
 	Load();
-	texture = Engine::GetInstance().textures->Load(parameters.child("texture").attribute("path").as_string());
-	texW = parameters.child("frame").attribute("width").as_int();
-	texH = parameters.child("frame").attribute("height").as_int();
-
-	// L10: TODO 5: Load this entity's animations from a TSX and set the current animation to "idle".
-	anims.LoadFromTSX(parameters.child("animations").attribute("tsx").as_string(), { {0, "idle"}, {4, "move"}, {8, "jump"} });
-	anims.SetCurrent("idle");
+	
 
 	// Initialize audio effect
 	pickCoinFxId = Engine::GetInstance().audio->LoadFx(parameters.child("audiofx").attribute("path").as_string());
@@ -82,6 +76,8 @@ bool Player::Update(float dt)
 	position.setY((float)y);
 
 
+	
+
 	// L10: TODO 6: Advance the animation clock -- logic, so it belongs in Update(), not Draw()
 	anims.Update(dt);
 
@@ -105,6 +101,15 @@ void Player::Load() {
 	speed = movement.attribute("speed").as_float(speed);         
 	jumpSpeed = movement.attribute("jumpSpeed").as_float(jumpSpeed);
 
+	texture = Engine::GetInstance().textures->Load(parameters.child("texture").attribute("path").as_string());
+	texW = parameters.child("frame").attribute("width").as_int();
+	texH = parameters.child("frame").attribute("height").as_int();
+
+	// L10: TODO 5: Load this entity's animations from a TSX and set the current animation to "idle".
+	anims.LoadFromTSX(parameters.child("animations").attribute("tsx").as_string(), { {0, "idle"}, {4, "move"}, {8, "jump"},{28, "death"} });
+	anims.SetLoop("death", false);
+	anims.SetCurrent("idle");
+
 
 }
 bool Player::CleanUp()
@@ -126,13 +131,12 @@ bool Player::CleanUp()
 	return true;
 }
 void Player::Death() {
-	if (anims.HasFinished("move") && isDead) {
-		Vector2D spawn = Engine::GetInstance().map->GetPlayerSpawn();
-		pbody->SetPosition((int)spawn.getX(), (int)spawn.getY() - texH / 2);
-		Engine::GetInstance().physics->SetLinearVelocity(pbody, 0, 0);
-		anims.SetLoop("move", true);   
-		anims.SetCurrent("idle");
+	
+	if (anims.HasFinished("death") && isDead) {
 		isDead = false;
+		Respawn();
+		
+		
 	}
 }
 
@@ -164,10 +168,13 @@ void Player::OnCollision(PhysBody* physA, PhysBody* physB)
 	case ColliderType::DAMAGE:
 		LOG("Collision DAMAGE");
 		isDead = true;
+		anims.SetCurrent("death");
 		Death();
 		break;
 	case ColliderType::VOID:
-		LOG("Collision VOID");
+		isDead = true;
+		anims.SetCurrent("death");
+		Death();
 		break;
 
 	case ColliderType::UNKNOWN:
@@ -235,6 +242,12 @@ void Player::PlayerAnimation() {
 
 }
 void Player::Respawn() {
+	
+	Vector2D spawn = Engine::GetInstance().map->GetPlayerSpawn();
+	pbody->SetPosition((int)spawn.getX(), (int)spawn.getY() - texH / 2);
+	Engine::GetInstance().physics->SetLinearVelocity(pbody, 0, 0);
+	
+
 	texture = Engine::GetInstance().textures->Load(parameters.child("texture").attribute("path").as_string());
 	texW = parameters.child("frame").attribute("width").as_int();
 	texH = parameters.child("frame").attribute("height").as_int();
