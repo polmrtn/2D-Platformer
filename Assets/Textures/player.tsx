@@ -2,6 +2,9 @@
 <tileset version="1.10" tiledversion="1.12.2" name="Player" tilewidth="16" tileheight="16" tilecount="32" columns="4">
  <image source="player_sprites.png" width="64" height="128"/>
  <tile id="0">
+  <properties>
+   <property name="name" value="idle"/>
+  </properties>
   <animation>
    <frame tileid="0" duration="300"/>
    <frame tileid="1" duration="150"/>
@@ -9,6 +12,9 @@
   </animation>
  </tile>
  <tile id="4">
+  <properties>
+   <property name="name" value="move"/>
+  </properties>
   <animation>
    <frame tileid="4" duration="200"/>
    <frame tileid="5" duration="200"/>
@@ -17,6 +23,9 @@
   </animation>
  </tile>
  <tile id="8">
+  <properties>
+   <property name="name" value="jump"/>
+  </properties>
   <animation>
    <frame tileid="8" duration="150"/>
   </animation>
@@ -46,6 +55,9 @@
   </animation>
  </tile>
  <tile id="28">
+  <properties>
+   <property name="name" value="death"/>
+  </properties>
   <animation>
    <frame tileid="28" duration="400"/>
    <frame tileid="29" duration="800"/>

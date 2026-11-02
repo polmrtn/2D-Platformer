@@ -103,8 +103,21 @@ bool AnimationSet::LoadFromTSX(const char* tsxPath, const std::unordered_map<int
 		if (!animNode) continue;
 
 		int baseId = tileNode.attribute("id").as_int(-1);
-		auto alias = aliases.find(baseId);
-		std::string name = (alias != aliases.end()) ? alias->second : ("tile_" + std::to_string(baseId));
+
+		// Nombre de la animación: primero la propiedad "name" del tile en Tiled
+		std::string name;
+		for (pugi::xml_node prop = tileNode.child("properties").child("property"); prop; prop = prop.next_sibling("property"))
+		{
+			if (std::string(prop.attribute("name").as_string()) == "name")
+				name = prop.attribute("value").as_string();
+		}
+
+		// Si el tile no tiene "name", usar la lista de alias o "tile_N"
+		if (name.empty())
+		{
+			auto alias = aliases.find(baseId);
+			name = (alias != aliases.end()) ? alias->second : ("tile_" + std::to_string(baseId));
+		}
 
 		Animation clip;
 		clip.SetLoop(true);
