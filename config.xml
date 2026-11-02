@@ -19,6 +19,7 @@
 
 	<scene>
 		<map path="Assets/Maps/" name="TiledTest.tmx"/>
+		<camera deadZoneY="100"/>
 	</scene>
 
 	<!-- L10: TODO 4: Add a <player> section: texture path, animations tsx

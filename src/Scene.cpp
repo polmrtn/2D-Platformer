@@ -1,4 +1,4 @@
-	#include "Engine.h"
+#include "Engine.h"
 #include "Input.h"
 #include "Audio.h"
 #include "Render.h"
@@ -10,6 +10,8 @@
 #include "Item.h"
 #include "Map.h"
 #include "Physics.h"
+#include "Window.h"
+#include <algorithm>
 
 Scene::Scene() : Module()
 {
@@ -65,6 +67,7 @@ bool Scene::PreUpdate()
 // Called each loop iteration
 bool Scene::Update(float dt)
 {
+	UpdateCamera();
 	return true;
 }
 
@@ -85,4 +88,37 @@ bool Scene::CleanUp()
 	LOG("Freeing scene");
 
 	return true;
+}
+
+void Scene::UpdateCamera()
+{
+	// Tamaño de la ventana en píxeles de pantalla y escala del config
+	int screenW, screenH;
+	Engine::GetInstance().window->GetWindowSize(screenW, screenH);
+	float scale = Engine::GetInstance().window->GetScale();
+
+	// Tamaño del mapa en píxeles del mapa
+	Vector2D mapSize = Engine::GetInstance().map->GetMapSizeInPixels();
+
+	// Cámara que deja al player en el centro de la pantalla
+	float camX = screenW / 2.0f - player->position.getX() * scale;
+	// Vertical con zona muerta: la cámara solo se mueve si el player
+    // sale de una franja alrededor del centro de la pantalla
+	float deadZoneY = configParameters.child("camera").attribute("deadZoneY").as_float();
+	float camY = Engine::GetInstance().render->camera.y;
+
+	float playerScreenY = camY + player->position.getY() * scale;   // dónde está el player en la pantalla
+	float zoneTop = screenH / 2.0f - deadZoneY;
+	float zoneBottom = screenH / 2.0f + deadZoneY;
+
+	if (playerScreenY < zoneTop)         camY += zoneTop - playerScreenY;       // se sale por arriba: la cámara sube
+	else if (playerScreenY > zoneBottom) camY -= playerScreenY - zoneBottom;    // se sale por abajo: la cámara baja
+
+	// Límites: no enseñar nada fuera del mapa.
+	// Si el mapa es más pequeño que la pantalla, la cámara se queda en 0.
+	float minX = std::min(screenW - mapSize.getX() * scale, 0.0f);
+	float minY = std::min(screenH - mapSize.getY() * scale, 0.0f);
+
+	Engine::GetInstance().render->camera.x = std::clamp(camX, minX, 0.0f);
+	Engine::GetInstance().render->camera.y = std::clamp(camY, minY, 0.0f);
 }

@@ -33,6 +33,9 @@ public:
 	bool CleanUp();
 
 private:
+
+	void UpdateCamera();
+
 	// L04: TODO 3a: Declare a player as a member of Scene.h
 	std::shared_ptr<Player> player;
 };
