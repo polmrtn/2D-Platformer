@@ -165,13 +165,9 @@ void Player::OnCollision(PhysBody* physA, PhysBody* physB)
 
 		break;
 
+	case ColliderType::VOID:
 	case ColliderType::DAMAGE:
 		LOG("Collision DAMAGE");
-		isDead = true;
-		anims.SetCurrent("death");
-		Death();
-		break;
-	case ColliderType::VOID:
 		isDead = true;
 		anims.SetCurrent("death");
 		Death();
