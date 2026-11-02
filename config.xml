@@ -3,6 +3,7 @@
   <engine>
     <title value="Platformer Game"/>
     <targetFrameRate value="60"/>
+	<debugFrameRate value="30"/>
   </engine>
 
   <render>
