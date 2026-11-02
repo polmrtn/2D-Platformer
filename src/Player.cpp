@@ -69,9 +69,10 @@ bool Player::Update(float dt)
 	//es grounded cuando la velocidad es < 0
 	
 
-	// Move left/right
-	PlayerInput();
-	PlayerAnimation();
+	HandleInput();
+	Move();
+	Jump();
+	UpdateAnimation();
 
 	// Apply velocity via helper
 	Engine::GetInstance().physics->SetLinearVelocity(pbody, velocity);
@@ -196,29 +197,37 @@ void Player::OnSensorEnd(b2ShapeId sensor, PhysBody* other)
 	
 }
 
-void Player::PlayerInput() {
+// Solo lee el teclado y guarda la intención del jugador
+void Player::HandleInput()
+{
+	moveDir = 0;
+	if (Engine::GetInstance().input->GetKey(SDL_SCANCODE_A) == KEY_REPEAT) moveDir -= 1;
+	if (Engine::GetInstance().input->GetKey(SDL_SCANCODE_D) == KEY_REPEAT) moveDir += 1;
 
-	
-	if (Engine::GetInstance().input->GetKey(SDL_SCANCODE_A) == KEY_REPEAT) {
-		velocity.x = -speed;
-		isMoving = true;
-		isReversed = true;
-	}
-	if (Engine::GetInstance().input->GetKey(SDL_SCANCODE_D) == KEY_REPEAT) {
-		velocity.x = speed;
-		isMoving = true;
-		isReversed = false;
-
-	}
-	if (Engine::GetInstance().input->GetKey(SDL_SCANCODE_SPACE) == KEY_DOWN && isGrounded) {
-			velocity.y = -jumpSpeed;
-			isGrounded = false;
-
-
-     }
+	jumpRequested = (Engine::GetInstance().input->GetKey(SDL_SCANCODE_SPACE) == KEY_DOWN);
 }
 
-void Player::PlayerAnimation() {
+// Velocidad horizontal según la dirección pedida
+void Player::Move()
+{
+	velocity.x = moveDir * speed;
+	isMoving = (moveDir != 0);
+
+	// El sprite mira hacia donde anda; si está quieto, mantiene la última dirección
+	if (moveDir < 0) isReversed = true;
+	else if (moveDir > 0) isReversed = false;
+}
+
+// Salta solo si se ha pedido y está tocando el suelo
+void Player::Jump()
+{
+	if (jumpRequested && isGrounded) {
+		velocity.y = -jumpSpeed;
+		isGrounded = false;
+	}
+}
+
+void Player::UpdateAnimation() {
 	if (isDead) {
 		anims.SetLoop("move", false);
 		anims.SetCurrent("move");   
@@ -231,9 +240,8 @@ void Player::PlayerAnimation() {
 		
 		anims.SetCurrent("move");
 	}
-	
-
 }
+
 void Player::Respawn() {
 	texture = Engine::GetInstance().textures->Load(parameters.child("texture").attribute("path").as_string());
 	texW = parameters.child("frame").attribute("width").as_int();

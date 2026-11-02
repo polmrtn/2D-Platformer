@@ -29,9 +29,13 @@ public:
 
 	void Death();
 
-	void PlayerInput();
-
-	void PlayerAnimation();
+	void HandleInput();
+	
+	void Move();
+	
+	void Jump();
+	
+	void UpdateAnimation();
 	
 	void Respawn();
 
@@ -48,20 +52,21 @@ public:
 
 	SDL_Texture* texture;
 	int texW, texH;
-	bool isGrounded;
-	bool isMoving;
+	bool isGrounded = false;
+	bool isMoving = false;
 	// L08: TODO 5: Add physics to the player - declare a Physics body
 	PhysBody* pbody = nullptr;
 	b2ShapeId feetSensor;
-	
-
 
 private:
 	b2Vec2 velocity;
 	// Audio fx
 	int pickCoinFxId;
-	bool isReversed;
-	bool isDead;
+	bool isReversed = false;
+	bool isDead = false;
 	// L10: TODO 5: Player's animation clips, loaded from a TSX in Start()
 	AnimationSet anims;
+
+	int moveDir = 0; 
+	bool jumpRequested = false; 
 };
