@@ -27,7 +27,7 @@ public:
 
 	bool CleanUp();
 
-	void Death();
+	void Death(float dt);
 
 	void HandleInput();
 	
@@ -39,6 +39,10 @@ public:
 	
 	void Respawn();
 
+	void ToggleGodMode();
+
+	void GodModeMove();
+
 	// L08: TODO 6: Define OnCollision function for the player.
 	void OnCollision(PhysBody* physA, PhysBody* physB);
 	void OnSensorBegin(b2ShapeId sensor, PhysBody* other) override;
@@ -49,10 +53,13 @@ public:
 	// Declare player parameters
 	float speed = 0.0f;
 	float jumpSpeed = 0.0;
+	float godSpeed = 0.0f;
+	bool godMode = false;
 
 	SDL_Texture* texture;
 	int texW, texH;
 	bool isGrounded = false;
+	int groundContacts = 0;
 	bool isMoving = false;
 	// L08: TODO 5: Add physics to the player - declare a Physics body
 	PhysBody* pbody = nullptr;

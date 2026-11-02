@@ -60,12 +60,19 @@ bool Player::Update(float dt)
 	velocity = Engine::GetInstance().physics->GetLinearVelocity(pbody);
 	velocity.x = 0; // Reset horizontal velocity by default, this way the player stops when no key is pressed
 
-	//es grounded cuando la velocidad es < 0
-	
+	if (isDead) {
+		Death(dt);
+		return true;
+	}
 
 	HandleInput();
-	Move();
-	Jump();
+
+	if (godMode) GodModeMove();
+	else {
+		Move();
+		Jump();
+	}
+
 	UpdateAnimation();
 
 	// Apply velocity via helper
@@ -76,8 +83,6 @@ bool Player::Update(float dt)
 	position.setX((float)x);
 	position.setY((float)y);
 
-
-	
 
 	// L10: TODO 6: Advance the animation clock -- logic, so it belongs in Update(), not Draw()
 	anims.Update(dt);
@@ -101,6 +106,7 @@ void Player::Load() {
 	pugi::xml_node movement = parameters.child("movement");
 	speed = movement.attribute("speed").as_float(speed);         
 	jumpSpeed = movement.attribute("jumpSpeed").as_float(jumpSpeed);
+	godSpeed = movement.attribute("godSpeed").as_float(godSpeed);
 
 	texture = Engine::GetInstance().textures->Load(parameters.child("texture").attribute("path").as_string());
 	texW = parameters.child("frame").attribute("width").as_int();
@@ -131,13 +137,15 @@ bool Player::CleanUp()
 	}
 	return true;
 }
-void Player::Death() {
+void Player::Death(float dt) {
 	
-	if (anims.HasFinished("death") && isDead) {
+	Engine::GetInstance().physics->SetLinearVelocity(pbody, 0, 0);
+	UpdateAnimation();
+	anims.Update(dt);
+
+	if (anims.HasFinished("death")) {
 		isDead = false;
 		Respawn();
-		
-		
 	}
 }
 
@@ -166,16 +174,10 @@ void Player::OnCollision(PhysBody* physA, PhysBody* physB)
 
 		break;
 
-	case ColliderType::DAMAGE:
-		LOG("Collision DAMAGE");
-		isDead = true;
-		anims.SetCurrent("death");
-		Death();
-		break;
 	case ColliderType::VOID:
-		isDead = true;
-		anims.SetCurrent("death");
-		Death();
+	case ColliderType::DAMAGE:
+		LOG("Collision DAMAGE/VOID");
+		if (!godMode) isDead = true;
 		break;
 
 	case ColliderType::UNKNOWN:
@@ -188,25 +190,35 @@ void Player::OnCollision(PhysBody* physA, PhysBody* physB)
 }
 void Player::OnSensorBegin(b2ShapeId sensor, PhysBody* other)
 {
-	switch (other->ctype) {
-	case ColliderType::PLATFORM:
+	if (other->ctype == ColliderType::PLATFORM) {
+		groundContacts++;
 		isGrounded = true;
-		LOG("%d", isGrounded);
-			break;
-
-	
-	default:
-			break;
 	}
+	
+	
 }
 void Player::OnSensorEnd(b2ShapeId sensor, PhysBody* other)
 {
 	
+		if (other->ctype == ColliderType::PLATFORM) {
+			groundContacts--;
+			if (groundContacts <= 0) {
+				groundContacts = 0;
+				isGrounded = false;
+			}
+			
+				
+		}
 }
 
-// Solo lee el teclado y guarda la intenci�n del jugador
+// Solo lee el teclado y guarda la intenciï¿½n del jugador
 void Player::HandleInput()
 {
+	// F10: activar / desactivar god mode
+	if (Engine::GetInstance().input->GetKey(SDL_SCANCODE_F10) == KEY_DOWN) {
+		ToggleGodMode();
+	}
+
 	moveDir = 0;
 	if (Engine::GetInstance().input->GetKey(SDL_SCANCODE_A) == KEY_REPEAT) moveDir -= 1;
 	if (Engine::GetInstance().input->GetKey(SDL_SCANCODE_D) == KEY_REPEAT) moveDir += 1;
@@ -214,18 +226,18 @@ void Player::HandleInput()
 	jumpRequested = (Engine::GetInstance().input->GetKey(SDL_SCANCODE_SPACE) == KEY_DOWN);
 }
 
-// Velocidad horizontal seg�n la direcci�n pedida
+// Velocidad horizontal segï¿½n la direcciï¿½n pedida
 void Player::Move()
 {
 	velocity.x = moveDir * speed;
 	isMoving = (moveDir != 0);
 
-	// El sprite mira hacia donde anda; si est� quieto, mantiene la �ltima direcci�n
+	// El sprite mira hacia donde anda; si estï¿½ quieto, mantiene la ï¿½ltima direcciï¿½n
 	if (moveDir < 0) isReversed = true;
 	else if (moveDir > 0) isReversed = false;
 }
 
-// Salta solo si se ha pedido y est� tocando el suelo
+// Salta solo si se ha pedido y estï¿½ tocando el suelo
 void Player::Jump()
 {
 	if (jumpRequested && isGrounded) {
@@ -236,8 +248,8 @@ void Player::Jump()
 
 void Player::UpdateAnimation() {
 	if (isDead) {
-		anims.SetLoop("move", false);
-		anims.SetCurrent("move");   
+		
+		anims.SetCurrent("death");   
 		return;                    
 	}
 	if (velocity.x == 0) {
@@ -254,29 +266,31 @@ void Player::Respawn() {
 	Vector2D spawn = Engine::GetInstance().map->GetPlayerSpawn();
 	pbody->SetPosition((int)spawn.getX(), (int)spawn.getY() - texH / 2);
 	Engine::GetInstance().physics->SetLinearVelocity(pbody, 0, 0);
-	
-
-	texture = Engine::GetInstance().textures->Load(parameters.child("texture").attribute("path").as_string());
-	texW = parameters.child("frame").attribute("width").as_int();
-	texH = parameters.child("frame").attribute("height").as_int();
-
-	// L10: TODO 5: Load this entity's animations from a TSX and set the current animation to "idle".
-	anims.LoadFromTSX(parameters.child("animations").attribute("tsx").as_string(), { {0, "idle"}, {4, "move"}, {8, "jump"} });
+	b2Body_SetAwake(pbody->body, true);
 	anims.SetCurrent("idle");
+}
 
-	// Initialize audio effect
-	pickCoinFxId = Engine::GetInstance().audio->LoadFx(parameters.child("audiofx").attribute("path").as_string());
+// F10: activa / desactiva el god mode
+void Player::ToggleGodMode()
+{
+	godMode = !godMode;
 
-	// L08: TODO 5: Add physics to the player - create the physics body: a CAPSULE (CreateCapsule) with fixed rotation, so the player does not roll
-	pbody = Engine::GetInstance().physics->CreateCapsule((int)position.getX() + texW / 2, (int)position.getY() + texH, texW / 1.5, texH / 3, bodyType::DYNAMIC);
+	// Sin gravedad en god mode; gravedad normal al salir
+	b2Body_SetGravityScale(pbody->body, godMode ? 0.0f : 1.0f);
 
+	// Parar al player para que no siga con la velocidad que llevaba
+	Engine::GetInstance().physics->SetLinearVelocity(pbody, 0, 0);
 
-	// L08: TODO 6: Assign player class (using "this") to the listener of the pbody. This makes the Physics module to call the OnCollision method
-	pbody->listener = this;
+	LOG("God mode: %s", godMode ? "on" : "off");
+}
 
-	// L08: TODO 7: Assign collider type
-	pbody->ctype = ColliderType::PLAYER;
+// Movimiento libre en god mode: W/A/S/D en las cuatro direcciones
+void Player::GodModeMove()
+{
+	velocity = { 0.0f, 0.0f };
 
-	//setea feetsensor y crea un sensor, el sensor se guarda en la variable feetsensor para usos recreativos mas adelante
-	feetSensor = Engine::GetInstance().physics->AddSensorShape(pbody, (int)position.getX(), (int)position.getY() + texW / 2, texW / 4, texH / 3);
+	if (Engine::GetInstance().input->GetKey(SDL_SCANCODE_A) == KEY_REPEAT) { velocity.x = -godSpeed; isReversed = true; }
+	if (Engine::GetInstance().input->GetKey(SDL_SCANCODE_D) == KEY_REPEAT) { velocity.x = godSpeed;  isReversed = false; }
+	if (Engine::GetInstance().input->GetKey(SDL_SCANCODE_W) == KEY_REPEAT) velocity.y = -godSpeed;
+	if (Engine::GetInstance().input->GetKey(SDL_SCANCODE_S) == KEY_REPEAT) velocity.y = godSpeed;
 }
