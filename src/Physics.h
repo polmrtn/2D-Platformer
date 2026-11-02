@@ -85,12 +85,15 @@ public:
 	// Attaches an additional sensor shape to an existing body, at an offset
 	// from its origin -- e.g. a foot sensor -- instead of creating a whole
 	// separate body that would have to be kept in sync every frame.
-	void AddSensorShape(PhysBody* p, int offsetX, int offsetY, int w, int h);
+	b2ShapeId AddSensorShape(PhysBody* p, int offsetX, int offsetY, int w, int h);
 
 	// Invoked from our event processing
 	void BeginContact(b2ShapeId shapeA, b2ShapeId shapeB);
 	void EndContact(b2ShapeId shapeA, b2ShapeId shapeB);
 
+
+	void OnSensorBegin(b2ShapeId sensor, PhysBody* body);
+	void OnSensorEnd(b2ShapeId sensor, PhysBody* body);
 	void DeletePhysBody(PhysBody* physBody);
 	bool IsPendingToDelete(PhysBody* physBody);
 

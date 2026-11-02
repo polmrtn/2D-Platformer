@@ -72,15 +72,14 @@ bool Physics::PreUpdate()
 	{
 		const b2SensorBeginTouchEvent& e = sensorEvents.beginEvents[i];
 		if (!b2Shape_IsValid(e.sensorShapeId) || !b2Shape_IsValid(e.visitorShapeId)) continue;
-		BeginContact(e.sensorShapeId, e.visitorShapeId);
+		OnSensorBegin(e.sensorShapeId, BodyToPhys(b2Shape_GetBody(e.visitorShapeId)));
 	}
 	for (int i = 0; i < sensorEvents.endCount; ++i)
 	{
 		const b2SensorEndTouchEvent& e = sensorEvents.endEvents[i];
 		if (!b2Shape_IsValid(e.sensorShapeId) || !b2Shape_IsValid(e.visitorShapeId)) continue;
-		EndContact(e.sensorShapeId, e.visitorShapeId);
+		OnSensorEnd(e.sensorShapeId, BodyToPhys(b2Shape_GetBody(e.visitorShapeId)));
 	}
-
 	// --- Contacts (non-sensor) ---
 	const b2ContactEvents contactEvents = b2World_GetContactEvents(world);
 	for (int i = 0; i < contactEvents.beginCount; ++i)
@@ -152,9 +151,8 @@ PhysBody* Physics::CreateCapsule(int x, int y, int width, int height, bodyType t
 	def.type = ToB2Type(type);
 	def.position = { PIXEL_TO_METERS(x), PIXEL_TO_METERS(y) };
 	def.fixedRotation = true; // character bodies don't tip over
-
+	
 	b2BodyId b = b2CreateBody(world, &def);
-
 	const float radius = PIXEL_TO_METERS(width) * 0.5f;
 	const float segmentHalfLength = PIXEL_TO_METERS(height - width) * 0.5f;
 
@@ -167,9 +165,10 @@ PhysBody* Physics::CreateCapsule(int x, int y, int width, int height, bodyType t
 	sdef.density = 1.0f;
 	sdef.enableContactEvents = true;
 	sdef.enableSensorEvents = true;
+	sdef.material.friction = 0;
 
 	b2CreateCapsuleShape(b, &sdef, &capsule);
-
+	
 	PhysBody* pbody = new PhysBody();
 	pbody->body = b;
 	b2Body_SetUserData(b, ToUserData(pbody));
@@ -229,9 +228,9 @@ PhysBody* Physics::CreateChain(int x, int y, int* points, int size, bodyType typ
 	return pbody;
 }
 
-void Physics::AddSensorShape(PhysBody* p, int offsetX, int offsetY, int w, int h)
+b2ShapeId Physics::AddSensorShape(PhysBody* p, int offsetX, int offsetY, int w, int h)
 {
-	if (!p || B2_IS_NULL(p->body)) return;
+	if (!p || B2_IS_NULL(p->body)) return b2_nullShapeId;   
 
 	const b2Vec2 center = { PIXEL_TO_METERS(offsetX), PIXEL_TO_METERS(offsetY) };
 	const b2Polygon box = b2MakeOffsetBox(PIXEL_TO_METERS(w) * 0.5f, PIXEL_TO_METERS(h) * 0.5f, center, b2Rot_identity);
@@ -241,7 +240,7 @@ void Physics::AddSensorShape(PhysBody* p, int offsetX, int offsetY, int w, int h
 	sdef.enableContactEvents = true;
 	sdef.enableSensorEvents = true;
 
-	b2CreatePolygonShape(p->body, &sdef, &box);
+	return b2CreatePolygonShape(p->body, &sdef, &box);     
 }
 
 //
@@ -340,6 +339,24 @@ void Physics::EndContact(b2ShapeId shapeA, b2ShapeId shapeB)
 	if (physA->listener && !IsPendingToDelete(physA)) physA->listener->OnCollisionEnd(physA, physB);
 	if (physB->listener && !IsPendingToDelete(physB)) physB->listener->OnCollisionEnd(physB, physA);
 }
+void Physics::OnSensorBegin(b2ShapeId sensor, PhysBody* visitor)
+{
+	if (!visitor || !b2Shape_IsValid(sensor)) return;
+	PhysBody* owner = BodyToPhys(b2Shape_GetBody(sensor));   // dueño del sensor (el jugador)
+	if (!owner || IsPendingToDelete(owner) || IsPendingToDelete(visitor)) return;
+	if (owner->listener) owner->listener->OnSensorBegin(sensor, visitor);
+}
+
+void Physics::OnSensorEnd(b2ShapeId sensor, PhysBody* visitor)
+{
+	if (!visitor || !b2Shape_IsValid(sensor)) return;
+	PhysBody* owner = BodyToPhys(b2Shape_GetBody(sensor));
+	if (!owner || IsPendingToDelete(owner) || IsPendingToDelete(visitor)) return;
+	if (owner->listener) owner->listener->OnSensorEnd(sensor, visitor);
+}
+
+
+
 
 void Physics::DeletePhysBody(PhysBody* physBody)
 {

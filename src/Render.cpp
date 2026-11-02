@@ -125,7 +125,7 @@ void Render::ResetViewPort()
 }
 
 // Blit to screen
-bool Render::DrawTexture(SDL_Texture* texture, int x, int y, const SDL_Rect* section, float speed, double angle, int pivotX, int pivotY) const
+bool Render::DrawTexture(SDL_Texture* texture, int x, int y, const SDL_Rect* section,bool isFlipped, float speed, double angle, int pivotX, int pivotY) const
 {
 	bool ret = true;
 	float scale = Engine::GetInstance().window->GetScale();
@@ -179,6 +179,12 @@ bool Render::DrawTexture(SDL_Texture* texture, int x, int y, const SDL_Rect* sec
 		LOG("Cannot blit to screen. SDL_RenderTextureRotated error: %s", SDL_GetError());
 		ret = false;
 	}
+	else if(isFlipped)
+	{
+		SDL_RenderTextureRotated(renderer, texture, src, &rect, angle, p, SDL_FLIP_HORIZONTAL);
+	}
+
+
 
 	return ret;
 }

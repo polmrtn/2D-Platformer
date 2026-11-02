@@ -32,6 +32,7 @@ bool Player::Start()
 	// instead of hardcoding them. GetSize() is not the fix for texW/texH --
 	// the real texture (a spritesheet) would return the whole sheet's size,
 	// not one frame's.
+	Load();
 	texture = Engine::GetInstance().textures->Load(parameters.child("texture").attribute("path").as_string());
 	texW = parameters.child("frame").attribute("width").as_int();
 	texH = parameters.child("frame").attribute("height").as_int();
@@ -45,6 +46,7 @@ bool Player::Start()
 
 	// L08: TODO 5: Add physics to the player - create the physics body: a CAPSULE (CreateCapsule) with fixed rotation, so the player does not roll
 	pbody = Engine::GetInstance().physics->CreateCapsule((int)position.getX()  + texW / 2, (int)position.getY() + texH , texW /1.5, texH / 3, bodyType::DYNAMIC);
+
 	
 	// L08: TODO 6: Assign player class (using "this") to the listener of the pbody. This makes the Physics module to call the OnCollision method
 	pbody->listener = this;
@@ -52,6 +54,8 @@ bool Player::Start()
 	// L08: TODO 7: Assign collider type
 	pbody->ctype = ColliderType::PLAYER;
 
+	//setea feetsensor y crea un sensor, el sensor se guarda en la variable feetsensor para usos recreativos mas adelante
+	feetSensor = Engine::GetInstance().physics->AddSensorShape(pbody, (int)position.getX() , (int)position.getY() + texW/2 , texW / 4, texH / 3);
 	return true;
 }
 
@@ -62,27 +66,13 @@ bool Player::Update(float dt)
 	velocity = Engine::GetInstance().physics->GetLinearVelocity(pbody);
 	velocity.x = 0; // Reset horizontal velocity by default, this way the player stops when no key is pressed
 
-	// L10: TODO 7: Default to the "idle" animation; a key below overrides it
-	anims.SetCurrent("idle");
+	//es grounded cuando la velocidad es < 0
+	
 
 	// Move left/right
-	if (Engine::GetInstance().input->GetKey(SDL_SCANCODE_A) == KEY_REPEAT) {
-		velocity.x = -speed;
-		// L10: TODO 7: Switch to the "move" animation
-		anims.SetCurrent("move");
-	}
-	if (Engine::GetInstance().input->GetKey(SDL_SCANCODE_D) == KEY_REPEAT) {
-		velocity.x = speed;
-		// L10: TODO 7: Switch to the "move" animation
-		anims.SetCurrent("move");
-	}
-	if (Engine::GetInstance().input->GetKey(SDL_SCANCODE_SPACE) == KEY_REPEAT && isGrounded) {
-		if (isGrounded)
-		{
-			velocity.y = -jumpSpeed;   
-			isGrounded = false;
-		}
-	}
+	PlayerInput();
+	PlayerAnimation();
+
 	// Apply velocity via helper
 	Engine::GetInstance().physics->SetLinearVelocity(pbody, velocity);
 
@@ -114,11 +104,18 @@ bool Player::Draw()
 
 	// L10: TODO 6: Draw the current animation frame instead of the whole spritesheet
 	SDL_Rect currentFrame = anims.GetCurrentFrame();
-	Engine::GetInstance().render->DrawTexture(texture, (int)position.getX() - texW / 2, (int)position.getY() - texH / 2, &currentFrame);
+	Engine::GetInstance().render->DrawTexture(texture, (int)position.getX() - texW / 2, (int)position.getY() - texH / 2,&currentFrame, isReversed);
+
 
 	return true;
 }
+void Player::Load() {
+	pugi::xml_node movement = parameters.child("movement");
+	speed = movement.attribute("speed").as_float(speed);         
+	jumpSpeed = movement.attribute("jumpSpeed").as_float(jumpSpeed);
 
+
+}
 bool Player::CleanUp()
 {
 	LOG("Cleanup player");
@@ -137,6 +134,16 @@ bool Player::CleanUp()
 	}
 	return true;
 }
+void Player::Death() {
+	if (anims.HasFinished("move") && isDead) {
+		Vector2D spawn = Engine::GetInstance().map->GetPlayerSpawn();
+		pbody->SetPosition((int)spawn.getX(), (int)spawn.getY() - texH / 2);
+		Engine::GetInstance().physics->SetLinearVelocity(pbody, 0, 0);
+		anims.SetLoop("move", true);   
+		anims.SetCurrent("idle");
+		isDead = false;
+	}
+}
 
 // L08: TODO 6: Define OnCollision function for the player.
 void Player::OnCollision(PhysBody* physA, PhysBody* physB)
@@ -144,10 +151,11 @@ void Player::OnCollision(PhysBody* physA, PhysBody* physB)
 	// Handle collision with other physics bodies
 	// For example, if the player collides with an item, you can implement logic here
 	switch (physB->ctype)
-	{
+	{ 
 	case ColliderType::PLATFORM:
 		LOG("Collision PLATFORM %d", isGrounded);
-		isGrounded = true;
+		
+		
 		
 		break;
 	case ColliderType::ITEM:
@@ -164,6 +172,8 @@ void Player::OnCollision(PhysBody* physA, PhysBody* physB)
 
 	case ColliderType::DAMAGE:
 		LOG("Collision DAMAGE");
+		isDead = true;
+		Death();
 		break;
 	case ColliderType::VOID:
 		LOG("Collision VOID");
@@ -173,7 +183,88 @@ void Player::OnCollision(PhysBody* physA, PhysBody* physB)
 		LOG("Collision UNKNOWN");
 		break;
 	default:
-		isGrounded = false;
+		
 		break;
 	}
+}
+void Player::OnSensorBegin(b2ShapeId sensor, PhysBody* other)
+{
+	switch (other->ctype) {
+	case ColliderType::PLATFORM:
+		isGrounded = true;
+		LOG("%d", isGrounded);
+			break;
+
+	
+	default:
+			break;
+	}
+}
+void Player::OnSensorEnd(b2ShapeId sensor, PhysBody* other)
+{
+	
+}
+
+void Player::PlayerInput() {
+
+	
+	if (Engine::GetInstance().input->GetKey(SDL_SCANCODE_A) == KEY_REPEAT) {
+		velocity.x = -speed;
+		isMoving = true;
+		isReversed = true;
+	}
+	if (Engine::GetInstance().input->GetKey(SDL_SCANCODE_D) == KEY_REPEAT) {
+		velocity.x = speed;
+		isMoving = true;
+		isReversed = false;
+
+	}
+	if (Engine::GetInstance().input->GetKey(SDL_SCANCODE_SPACE) == KEY_DOWN && isGrounded) {
+			velocity.y = -jumpSpeed;
+			isGrounded = false;
+
+
+     }
+}
+
+void Player::PlayerAnimation() {
+	if (isDead) {
+		anims.SetLoop("move", false);
+		anims.SetCurrent("move");   
+		return;                    
+	}
+	if (velocity.x == 0) {
+		anims.SetCurrent("idle");
+	}
+	else if (velocity.x != 0 && isMoving) {
+		
+		anims.SetCurrent("move");
+	}
+	
+
+}
+void Player::Respawn() {
+	texture = Engine::GetInstance().textures->Load(parameters.child("texture").attribute("path").as_string());
+	texW = parameters.child("frame").attribute("width").as_int();
+	texH = parameters.child("frame").attribute("height").as_int();
+
+	// L10: TODO 5: Load this entity's animations from a TSX and set the current animation to "idle".
+	anims.LoadFromTSX(parameters.child("animations").attribute("tsx").as_string(), { {0, "idle"}, {4, "move"}, {8, "jump"} });
+	anims.SetCurrent("idle");
+
+	// Initialize audio effect
+	pickCoinFxId = Engine::GetInstance().audio->LoadFx(parameters.child("audiofx").attribute("path").as_string());
+
+	// L08: TODO 5: Add physics to the player - create the physics body: a CAPSULE (CreateCapsule) with fixed rotation, so the player does not roll
+	pbody = Engine::GetInstance().physics->CreateCapsule((int)position.getX() + texW / 2, (int)position.getY() + texH, texW / 1.5, texH / 3, bodyType::DYNAMIC);
+
+
+	// L08: TODO 6: Assign player class (using "this") to the listener of the pbody. This makes the Physics module to call the OnCollision method
+	pbody->listener = this;
+
+	// L08: TODO 7: Assign collider type
+	pbody->ctype = ColliderType::PLAYER;
+
+	//setea feetsensor y crea un sensor, el sensor se guarda en la variable feetsensor para usos recreativos mas adelante
+	feetSensor = Engine::GetInstance().physics->AddSensorShape(pbody, (int)position.getX(), (int)position.getY() + texW / 2, texW / 4, texH / 3);
 }

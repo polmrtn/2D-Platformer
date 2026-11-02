@@ -15,6 +15,8 @@ public:
 
 	virtual ~Player();
 
+	void Load();
+
 	bool Awake();
 
 	bool Start();
@@ -25,25 +27,41 @@ public:
 
 	bool CleanUp();
 
+	void Death();
+
+	void PlayerInput();
+
+	void PlayerAnimation();
+	
+	void Respawn();
+
 	// L08: TODO 6: Define OnCollision function for the player.
 	void OnCollision(PhysBody* physA, PhysBody* physB);
+	void OnSensorBegin(b2ShapeId sensor, PhysBody* other) override;
+	void OnSensorEnd(b2ShapeId sensor, PhysBody* other) override;
 
 public:
 
 	// Declare player parameters
-	float speed = 5.0f;
-	float jumpSpeed = 3.0f;
+	float speed = 0.0f;
+	float jumpSpeed = 0.0;
+
 	SDL_Texture* texture;
 	int texW, texH;
 	bool isGrounded;
+	bool isMoving;
 	// L08: TODO 5: Add physics to the player - declare a Physics body
 	PhysBody* pbody = nullptr;
+	b2ShapeId feetSensor;
+	
+
 
 private:
 	b2Vec2 velocity;
 	// Audio fx
 	int pickCoinFxId;
-
+	bool isReversed;
+	bool isDead;
 	// L10: TODO 5: Player's animation clips, loaded from a TSX in Start()
 	AnimationSet anims;
 };
