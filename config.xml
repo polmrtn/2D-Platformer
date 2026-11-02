@@ -21,6 +21,7 @@
 	<scene>
 		<map path="Assets/Maps/" name="TiledTest.tmx"/>
 		<camera deadZoneY="100"/>
+		<help path="Assets/Textures/help.png"/>
 	</scene>
 
 	<!-- L10: TODO 4: Add a <player> section: texture path, animations tsx
