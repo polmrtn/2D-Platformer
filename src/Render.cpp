@@ -36,6 +36,8 @@ bool Render::Awake()
 	pugi::xml_attribute vsyncAttr = configParameters.child("vsync").attribute("value");
 	if (vsyncAttr.empty()) {
 		LOG("config.xml: missing render/vsync@value, using default false");
+	}
+	else {
 		vsync = vsyncAttr.as_bool();
 	}
 
