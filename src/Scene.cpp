@@ -12,6 +12,7 @@
 #include "Physics.h"
 #include "Window.h"
 #include <algorithm>
+#include "Textures.h"
 
 Scene::Scene() : Module()
 {
@@ -55,6 +56,9 @@ bool Scene::Start()
 	Vector2D spawn = Engine::GetInstance().map->GetPlayerSpawn();
 	player->pbody->SetPosition((int)spawn.getX(), (int)spawn.getY() - player->texH / 2);
 
+	// Imagen del menú de ayuda (H), ruta desde config.xml
+	helpTexture = Engine::GetInstance().textures->Load(configParameters.child("help").attribute("path").as_string());
+
 	return true;
 }
 
@@ -67,6 +71,11 @@ bool Scene::PreUpdate()
 // Called each loop iteration
 bool Scene::Update(float dt)
 {
+	// H: mostrar / ocultar el menú de ayuda
+	if (Engine::GetInstance().input->GetKey(SDL_SCANCODE_H) == KEY_DOWN) {
+		showHelp = !showHelp;
+	}
+
 	UpdateCamera();
 	return true;
 }
@@ -79,6 +88,11 @@ bool Scene::PostUpdate()
 	if(Engine::GetInstance().input->GetKey(SDL_SCANCODE_ESCAPE) == KEY_DOWN)
 		ret = false;
 
+	// Dibujar el menú de ayuda fijo en pantalla (speed 0 = no se mueve con la cámara)
+	if (showHelp && helpTexture != nullptr) {
+		Engine::GetInstance().render->DrawTexture(helpTexture, 10, 10, nullptr, false, 0.0f);
+	}
+
 	return ret;
 }
 
@@ -86,6 +100,11 @@ bool Scene::PostUpdate()
 bool Scene::CleanUp()
 {
 	LOG("Freeing scene");
+
+	if (helpTexture != nullptr) {
+		Engine::GetInstance().textures->UnLoad(helpTexture);
+		helpTexture = nullptr;
+	}
 
 	return true;
 }

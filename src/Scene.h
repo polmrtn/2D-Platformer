@@ -3,6 +3,8 @@
 #include "Module.h"
 #include <memory>
 
+struct SDL_Texture;
+
 class Player;
 
 class Scene : public Module
@@ -35,6 +37,10 @@ public:
 private:
 
 	void UpdateCamera();
+
+	// H: menú de ayuda con las teclas
+	SDL_Texture* helpTexture = nullptr;
+	bool showHelp = false;
 
 	// L04: TODO 3a: Declare a player as a member of Scene.h
 	std::shared_ptr<Player> player;
