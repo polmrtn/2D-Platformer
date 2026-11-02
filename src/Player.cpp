@@ -176,7 +176,8 @@ void Player::OnCollision(PhysBody* physA, PhysBody* physB)
 		Death();
 		break;
 	case ColliderType::VOID:
-		LOG("Collision VOID");
+		isDead = true;
+		Death();
 		break;
 
 	case ColliderType::UNKNOWN:
