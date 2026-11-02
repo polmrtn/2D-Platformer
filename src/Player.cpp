@@ -169,7 +169,6 @@ void Player::OnCollision(PhysBody* physA, PhysBody* physB)
 	case ColliderType::DAMAGE:
 		LOG("Collision DAMAGE");
 		isDead = true;
-		anims.SetCurrent("death");
 		Death();
 		break;
 
@@ -183,20 +182,25 @@ void Player::OnCollision(PhysBody* physA, PhysBody* physB)
 }
 void Player::OnSensorBegin(b2ShapeId sensor, PhysBody* other)
 {
-	switch (other->ctype) {
-	case ColliderType::PLATFORM:
+	if (other->ctype == ColliderType::PLATFORM) {
+		groundContacts++;
 		isGrounded = true;
-		LOG("%d", isGrounded);
-			break;
-
-	
-	default:
-			break;
 	}
+	
+	
 }
 void Player::OnSensorEnd(b2ShapeId sensor, PhysBody* other)
 {
 	
+		if (other->ctype == ColliderType::PLATFORM) {
+			groundContacts--;
+			if (groundContacts <= 0) {
+				groundContacts = 0;
+				isGrounded = false;
+			}
+			
+				
+		}
 }
 
 void Player::PlayerInput() {
@@ -223,8 +227,8 @@ void Player::PlayerInput() {
 
 void Player::PlayerAnimation() {
 	if (isDead) {
-		anims.SetLoop("move", false);
-		anims.SetCurrent("move");   
+		
+		anims.SetCurrent("death");   
 		return;                    
 	}
 	if (velocity.x == 0) {
@@ -234,6 +238,7 @@ void Player::PlayerAnimation() {
 		
 		anims.SetCurrent("move");
 	}
+	
 	
 
 }

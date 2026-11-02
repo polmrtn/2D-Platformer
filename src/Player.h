@@ -49,6 +49,7 @@ public:
 	SDL_Texture* texture;
 	int texW, texH;
 	bool isGrounded;
+	int groundContacts = 0;
 	bool isMoving;
 	// L08: TODO 5: Add physics to the player - declare a Physics body
 	PhysBody* pbody = nullptr;
@@ -61,7 +62,7 @@ private:
 	// Audio fx
 	int pickCoinFxId;
 	bool isReversed;
-	bool isDead;
+	bool isDead = false;
 	// L10: TODO 5: Player's animation clips, loaded from a TSX in Start()
 	AnimationSet anims;
 };
