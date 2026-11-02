@@ -60,6 +60,11 @@ bool Player::Update(float dt)
 	velocity = Engine::GetInstance().physics->GetLinearVelocity(pbody);
 	velocity.x = 0; // Reset horizontal velocity by default, this way the player stops when no key is pressed
 
+	if (isDead) {
+		Death(dt);
+		return true;
+	}
+
 	HandleInput();
 
 	if (godMode) GodModeMove();
@@ -78,8 +83,6 @@ bool Player::Update(float dt)
 	position.setX((float)x);
 	position.setY((float)y);
 
-
-	
 
 	// L10: TODO 6: Advance the animation clock -- logic, so it belongs in Update(), not Draw()
 	anims.Update(dt);
@@ -134,13 +137,15 @@ bool Player::CleanUp()
 	}
 	return true;
 }
-void Player::Death() {
+void Player::Death(float dt) {
 	
-	if (anims.HasFinished("death") && isDead) {
+	Engine::GetInstance().physics->SetLinearVelocity(pbody, 0, 0);
+	UpdateAnimation();
+	anims.Update(dt);
+
+	if (anims.HasFinished("death")) {
 		isDead = false;
 		Respawn();
-		
-		
 	}
 }
 
@@ -261,31 +266,8 @@ void Player::Respawn() {
 	Vector2D spawn = Engine::GetInstance().map->GetPlayerSpawn();
 	pbody->SetPosition((int)spawn.getX(), (int)spawn.getY() - texH / 2);
 	Engine::GetInstance().physics->SetLinearVelocity(pbody, 0, 0);
-	
-
-	texture = Engine::GetInstance().textures->Load(parameters.child("texture").attribute("path").as_string());
-	texW = parameters.child("frame").attribute("width").as_int();
-	texH = parameters.child("frame").attribute("height").as_int();
-
-	// L10: TODO 5: Load this entity's animations from a TSX and set the current animation to "idle".
-	anims.LoadFromTSX(parameters.child("animations").attribute("tsx").as_string(), { {0, "idle"}, {4, "move"}, {8, "jump"} });
+	b2Body_SetAwake(pbody->body, true);
 	anims.SetCurrent("idle");
-
-	// Initialize audio effect
-	pickCoinFxId = Engine::GetInstance().audio->LoadFx(parameters.child("audiofx").attribute("path").as_string());
-
-	// L08: TODO 5: Add physics to the player - create the physics body: a CAPSULE (CreateCapsule) with fixed rotation, so the player does not roll
-	pbody = Engine::GetInstance().physics->CreateCapsule((int)position.getX() + texW / 2, (int)position.getY() + texH, texW / 1.5, texH / 3, bodyType::DYNAMIC);
-
-
-	// L08: TODO 6: Assign player class (using "this") to the listener of the pbody. This makes the Physics module to call the OnCollision method
-	pbody->listener = this;
-
-	// L08: TODO 7: Assign collider type
-	pbody->ctype = ColliderType::PLAYER;
-
-	//setea feetsensor y crea un sensor, el sensor se guarda en la variable feetsensor para usos recreativos mas adelante
-	feetSensor = Engine::GetInstance().physics->AddSensorShape(pbody, (int)position.getX(), (int)position.getY() + texW / 2, texW / 4, texH / 3);
 }
 
 // F10: activa / desactiva el god mode

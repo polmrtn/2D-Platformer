@@ -27,7 +27,7 @@ public:
 
 	bool CleanUp();
 
-	void Death();
+	void Death(float dt);
 
 	void HandleInput();
 	
