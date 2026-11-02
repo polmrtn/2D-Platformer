@@ -38,6 +38,8 @@ public:
 
 	// Set background color
 	void SetBackgroundColor(SDL_Color color);
+	
+	bool IsVsyncEnabled() const { return vsync; }
 
 public:
 

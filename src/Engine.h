@@ -131,6 +131,9 @@ private:
 
 	// Target frame rate, in frames per second.
 	float targetFrameRate = 60;
+	// F11: límite de debug a 30 fps
+	float debugFrameRate = 30.0f;
+	bool debugCapActive = false;
 
 	std::string gameTitle = "Platformer Game";
 
