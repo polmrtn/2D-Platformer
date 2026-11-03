@@ -117,6 +117,9 @@ void Player::Load() {
 	anims.SetLoop("death", false);
 	anims.SetCurrent("idle");
 
+	// Efectos de sonido, rutas desde config.xml
+	jumpFxId = Engine::GetInstance().audio->LoadFx(parameters.child("sounds").attribute("jump").as_string());
+	deathFxId = Engine::GetInstance().audio->LoadFx(parameters.child("sounds").attribute("death").as_string());
 
 }
 bool Player::CleanUp()
@@ -177,7 +180,10 @@ void Player::OnCollision(PhysBody* physA, PhysBody* physB)
 	case ColliderType::VOID:
 	case ColliderType::DAMAGE:
 		LOG("Collision DAMAGE/VOID");
-		if (!godMode) isDead = true;
+		if (!godMode && !isDead) {
+			isDead = true;
+			Engine::GetInstance().audio->PlayFx(deathFxId);
+		}
 		break;
 
 	case ColliderType::UNKNOWN:
@@ -242,6 +248,7 @@ void Player::Jump()
 {
 	if (jumpRequested && isGrounded) {
 		velocity.y = -jumpSpeed;
+		Engine::GetInstance().audio->PlayFx(jumpFxId);
 		isGrounded = false;
 	}
 }
@@ -267,6 +274,9 @@ void Player::UpdateAnimation() {
 
 void Player::Respawn() {
 	
+	// Cortar el sonido de muerte al reaparecer
+	Engine::GetInstance().audio->StopFx();
+
 	Vector2D spawn = Engine::GetInstance().map->GetPlayerSpawn();
 	pbody->SetPosition((int)spawn.getX(), (int)spawn.getY() - texH / 2);
 	Engine::GetInstance().physics->SetLinearVelocity(pbody, 0, 0);

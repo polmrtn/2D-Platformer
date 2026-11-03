@@ -248,3 +248,24 @@ void Audio::SetSFXVolume(float volume)
         SDL_SetAudioStreamGain(sfx_stream_, sfx_volume_);
     }
 }
+
+bool Audio::Update(float dt)
+{
+    // Bucle de la música: si en la cola queda menos de una canción entera, añadir otra copia
+    if (music_stream_ != nullptr && music_data_.buf != nullptr)
+    {
+        int queued = SDL_GetAudioStreamQueued(music_stream_);
+        if (queued >= 0 && queued < (int)music_data_.len)
+        {
+            SDL_PutAudioStreamData(music_stream_, music_data_.buf, music_data_.len);
+        }
+    }
+    return true;
+}
+
+void Audio::StopFx()
+{
+    if (sfx_stream_ != nullptr) {
+        SDL_ClearAudioStream(sfx_stream_);
+    }
+}

@@ -44,7 +44,8 @@ bool Scene::Awake()
 // Called before the first frame
 bool Scene::Start()
 {
-	//Engine::GetInstance().audio->PlayMusic("Assets/Audio/Music/level-iv-339695.wav");
+	// Música del nivel, ruta desde config.xml
+	Engine::GetInstance().audio->PlayMusic(configParameters.child("music").attribute("path").as_string());
 
 	// Ruta y nombre del mapa leídos de config.xml (<scene><map .../></scene>)
 	std::string mapPath = configParameters.child("map").attribute("path").as_string();

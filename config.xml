@@ -22,6 +22,7 @@
 		<map path="Assets/Maps/" name="TiledTest.tmx"/>
 		<camera deadZoneY="100"/>
 		<help path="Assets/Textures/help.png"/>
+		<music path="Assets/Audio/Music/dungeon.wav"/>
 	</scene>
 
 	<!-- L10: TODO 4: Add a <player> section: texture path, animations tsx
@@ -33,6 +34,7 @@
 			<movement speed="2.0" jumpSpeed="4.0" godSpeed="4.0"/>
 			<frame width="16" height="16"/>
 			<audiofx path="Assets/Audio/Fx/coin-collision-sound-342335.wav"/>
+			<sounds jump="Assets/Audio/Fx/jump.wav" death="Assets/Audio/Fx/death.wav"/>
 		</player>		
 	</entitymanager>
 
