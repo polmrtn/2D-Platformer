@@ -21,6 +21,9 @@ public:
 	// Called before render is available
 	bool Awake();
 
+    // Cada frame: vuelve a encolar la música cuando se está acabando (bucle)
+    bool Update(float dt);
+
 	// Called before quitting
 	bool CleanUp();
 
@@ -32,6 +35,9 @@ public:
 
 	// Play a previously loaded WAV
 	bool PlayFx(int fx, int repeat = 0);
+
+    // Corta los efectos que estén sonando o en cola
+    void StopFx();
 
 	// Volume control
 	void SetMusicVolume(float volume); // 0.0f - 1.0f

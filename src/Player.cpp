@@ -113,10 +113,13 @@ void Player::Load() {
 	texH = parameters.child("frame").attribute("height").as_int();
 
 	// L10: TODO 5: Load this entity's animations from a TSX and set the current animation to "idle".
-	anims.LoadFromTSX(parameters.child("animations").attribute("tsx").as_string(), { {0, "idle"}, {4, "move"}, {8, "jump"},{28, "death"} });
+	anims.LoadFromTSX(parameters.child("animations").attribute("tsx").as_string());
 	anims.SetLoop("death", false);
 	anims.SetCurrent("idle");
 
+	// Efectos de sonido, rutas desde config.xml
+	jumpFxId = Engine::GetInstance().audio->LoadFx(parameters.child("sounds").attribute("jump").as_string());
+	deathFxId = Engine::GetInstance().audio->LoadFx(parameters.child("sounds").attribute("death").as_string());
 
 }
 bool Player::CleanUp()
@@ -177,7 +180,10 @@ void Player::OnCollision(PhysBody* physA, PhysBody* physB)
 	case ColliderType::VOID:
 	case ColliderType::DAMAGE:
 		LOG("Collision DAMAGE/VOID");
-		if (!godMode) isDead = true;
+		if (!godMode && !isDead) {
+			isDead = true;
+			Engine::GetInstance().audio->PlayFx(deathFxId);
+		}
 		break;
 
 	case ColliderType::UNKNOWN:
@@ -242,6 +248,7 @@ void Player::Jump()
 {
 	if (jumpRequested && isGrounded) {
 		velocity.y = -jumpSpeed;
+		Engine::GetInstance().audio->PlayFx(jumpFxId);
 		isGrounded = false;
 	}
 }
@@ -251,6 +258,10 @@ void Player::UpdateAnimation() {
 		
 		anims.SetCurrent("death");   
 		return;                    
+	}
+	if (!isGrounded && !godMode) {
+		anims.SetCurrent("jump");
+		return;
 	}
 	if (velocity.x == 0) {
 		anims.SetCurrent("idle");
@@ -263,10 +274,14 @@ void Player::UpdateAnimation() {
 
 void Player::Respawn() {
 	
+	// Cortar el sonido de muerte al reaparecer
+	Engine::GetInstance().audio->StopFx();
+
 	Vector2D spawn = Engine::GetInstance().map->GetPlayerSpawn();
 	pbody->SetPosition((int)spawn.getX(), (int)spawn.getY() - texH / 2);
 	Engine::GetInstance().physics->SetLinearVelocity(pbody, 0, 0);
 	b2Body_SetAwake(pbody->body, true);
+	isReversed = false;
 	anims.SetCurrent("idle");
 }
 
@@ -280,6 +295,7 @@ void Player::ToggleGodMode()
 
 	// Parar al player para que no siga con la velocidad que llevaba
 	Engine::GetInstance().physics->SetLinearVelocity(pbody, 0, 0);
+	b2Body_SetAwake(pbody->body, true);
 
 	LOG("God mode: %s", godMode ? "on" : "off");
 }

@@ -1,0 +1,13 @@
+ASSETS DE TERCEROS
+
+Tileset: "Game Tileset" by Askariot
+https://askariot.itch.io/game-tileset
+Licencia: gratuito. El autor indica "You can do whatever you want with them".
+Archivo: Assets/Maps/Game_Assets.png
+
+Personaje: "2D Complete Platformer Character Pack" by Ariel Oliveira (oarielg)
+https://oarielg.itch.io/2d-complete-platformer-character-pack
+Licencia: gratuito (name your own price), sin licencia explícita.
+Archivo: Assets/Textures/player_sprites.png
+
+Tileset de colisiones y panel de ayuda (MapMetadata16.png, help.png): creados por el equipo.

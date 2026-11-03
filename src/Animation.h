@@ -42,7 +42,7 @@ private:
 class AnimationSet
 {
 public:
-	bool LoadFromTSX(const char* tsxPath, const std::unordered_map<int, std::string>& aliases);
+	bool LoadFromTSX(const char* tsxPath, const std::unordered_map<int, std::string>& aliases = {});
 
 	void SetCurrent(const std::string& name);
 	void Update(float dt);
