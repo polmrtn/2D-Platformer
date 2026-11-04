@@ -20,7 +20,7 @@
 
 	<scene>
 		<map path="Assets/Maps/" name="TiledTest.tmx"/>
-		<camera deadZoneY="100"/>
+		<camera deadZoneY="100" hiddenBottom="32"/>
 		<help path="Assets/Textures/help.png"/>
 		<music path="Assets/Audio/Music/dungeon.wav"/>
 	</scene>
@@ -31,10 +31,10 @@
 		<player>
 			<texture path="Assets/Textures/player_sprites.png"/>
 			<animations tsx="Assets/Textures/player.tsx"/>
-			<movement speed="2.0" jumpSpeed="4.0" godSpeed="4.0"/>
+			<movement speed="2.0" jumpSpeed="4.0" doubleJumpSpeed="3.5" maxJumps="2" godSpeed="4.0"/>
 			<frame width="16" height="16"/>
 			<audiofx path="Assets/Audio/Fx/coin-collision-sound-342335.wav"/>
-			<sounds jump="Assets/Audio/Fx/jump.wav" death="Assets/Audio/Fx/death.wav"/>
+			<sounds jump="Assets/Audio/Fx/jump.wav" death="Assets/Audio/Fx/death.wav" doubleJump="Assets/Audio/Fx/doublejump.wav"/>
 		</player>		
 	</entitymanager>
 
