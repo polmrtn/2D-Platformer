@@ -93,6 +93,13 @@ struct MapData
 	std::vector<MapLayer> layers;
 };
 
+// Collider más pequeño que el tile, pegado a uno de sus lados (p. ej. pinchos de medio tile)
+struct ColliderShape
+{
+	int size = 0;          // grosor en píxeles
+	std::string side;      // "bottom", "top", "left" o "right"
+};
+
 class Map : public Module
 {
 public:
@@ -148,6 +155,9 @@ private:
 
 	// gid del tile -> valor de su propiedad "type" en Tiled ("platform", "damage", "void")
 	std::unordered_map<int, std::string> tileTypes;
+
+	// gid del tile -> forma de su collider (propiedades "colliderSize" y "colliderSide" en Tiled)
+	std::unordered_map<int, ColliderShape> tileColliderShapes;
 
 	// Posición de spawn del player leída del mapa
 	Vector2D playerSpawn;
