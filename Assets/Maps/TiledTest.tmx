@@ -1,10 +1,10 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<map version="1.10" tiledversion="1.12.2" orientation="orthogonal" renderorder="right-down" width="60" height="25" tilewidth="16" tileheight="16" infinite="0" nextlayerid="6" nextobjectid="2">
+<map version="1.10" tiledversion="1.11.2" orientation="orthogonal" renderorder="right-down" width="60" height="25" tilewidth="16" tileheight="16" infinite="0" nextlayerid="6" nextobjectid="2">
  <tileset firstgid="1" name="Dungeon" tilewidth="16" tileheight="16" tilecount="187" columns="17">
   <image source="Game_Assets.png" width="272" height="176"/>
  </tileset>
- <tileset firstgid="188" name="MapMetadata16" tilewidth="16" tileheight="16" tilecount="3" columns="3">
-  <image source="MapMetadata16.png" width="48" height="16"/>
+ <tileset firstgid="188" name="MapMetadata16" tilewidth="16" tileheight="16" tilecount="6" columns="6">
+  <image source="MapMetadata16.png" width="96" height="16"/>
   <tile id="0">
    <properties>
     <property name="type" value="platform"/>
@@ -12,12 +12,35 @@
   </tile>
   <tile id="1">
    <properties>
+    <property name="colliderSide" value="bottom"/>
+    <property name="colliderSize" type="int" value="8"/>
     <property name="type" value="damage"/>
    </properties>
   </tile>
   <tile id="2">
    <properties>
     <property name="type" value="void"/>
+   </properties>
+  </tile>
+  <tile id="3">
+   <properties>
+    <property name="colliderSide" value="top"/>
+    <property name="colliderSize" type="int" value="8"/>
+    <property name="type" value="damage"/>
+   </properties>
+  </tile>
+  <tile id="4">
+   <properties>
+    <property name="colliderSide" value="left"/>
+    <property name="colliderSize" type="int" value="8"/>
+    <property name="type" value="damage"/>
+   </properties>
+  </tile>
+  <tile id="5">
+   <properties>
+    <property name="colliderSide" value="right"/>
+    <property name="colliderSize" type="int" value="8"/>
+    <property name="type" value="damage"/>
    </properties>
   </tile>
  </tileset>
@@ -2996,14 +3019,14 @@
    <tile gid="110"/>
    <tile gid="110"/>
    <tile gid="36"/>
-   <tile gid="80"/>
+   <tile gid="110"/>
    <tile gid="110"/>
    <tile gid="110"/>
    <tile gid="110"/>
    <tile gid="110"/>
    <tile gid="110"/>
    <tile gid="112"/>
-   <tile gid="81"/>
+   <tile gid="110"/>
    <tile gid="35"/>
    <tile gid="110"/>
    <tile gid="110"/>
@@ -4864,7 +4887,7 @@
    <tile/>
    <tile/>
    <tile gid="188"/>
-   <tile gid="189"/>
+   <tile gid="192"/>
    <tile gid="83"/>
    <tile gid="83"/>
    <tile gid="83"/>
@@ -4924,7 +4947,7 @@
    <tile gid="83"/>
    <tile gid="83"/>
    <tile gid="188"/>
-   <tile gid="189"/>
+   <tile gid="192"/>
    <tile gid="83"/>
    <tile gid="83"/>
    <tile gid="83"/>
@@ -5036,12 +5059,12 @@
    <tile gid="188"/>
    <tile/>
    <tile/>
-   <tile/>
-   <tile gid="83"/>
-   <tile gid="83"/>
-   <tile/>
-   <tile/>
-   <tile/>
+   <tile gid="188"/>
+   <tile gid="188"/>
+   <tile gid="188"/>
+   <tile gid="188"/>
+   <tile gid="188"/>
+   <tile gid="188"/>
    <tile/>
    <tile/>
    <tile/>
@@ -5055,11 +5078,11 @@
    <tile/>
    <tile/>
    <tile/>
-   <tile gid="189"/>
+   <tile gid="193"/>
    <tile gid="188"/>
    <tile gid="188"/>
    <tile gid="188"/>
-   <tile gid="189"/>
+   <tile gid="192"/>
    <tile gid="49"/>
    <tile/>
    <tile/>
@@ -5069,15 +5092,15 @@
    <tile/>
    <tile/>
    <tile/>
-   <tile gid="189"/>
+   <tile gid="193"/>
    <tile gid="188"/>
    <tile gid="188"/>
    <tile gid="188"/>
    <tile/>
    <tile gid="83"/>
    <tile gid="83"/>
-   <tile gid="189"/>
-   <tile gid="189"/>
+   <tile gid="191"/>
+   <tile gid="191"/>
    <tile gid="83"/>
    <tile/>
    <tile/>
@@ -5116,8 +5139,8 @@
    <tile gid="83"/>
    <tile gid="83"/>
    <tile gid="83"/>
-   <tile gid="189"/>
-   <tile gid="189"/>
+   <tile gid="191"/>
+   <tile gid="191"/>
    <tile gid="83"/>
    <tile gid="83"/>
    <tile gid="83"/>
@@ -5129,7 +5152,7 @@
    <tile gid="83"/>
    <tile gid="83"/>
    <tile gid="83"/>
-   <tile gid="189"/>
+   <tile gid="193"/>
    <tile gid="188"/>
    <tile gid="83"/>
    <tile gid="83"/>
@@ -5190,7 +5213,7 @@
    <tile/>
    <tile/>
    <tile/>
-   <tile gid="189"/>
+   <tile gid="191"/>
    <tile/>
    <tile/>
    <tile/>
@@ -5432,10 +5455,10 @@
    <tile gid="83"/>
    <tile gid="188"/>
    <tile gid="188"/>
-   <tile gid="189"/>
+   <tile gid="193"/>
    <tile gid="188"/>
    <tile gid="188"/>
-   <tile gid="189"/>
+   <tile gid="192"/>
    <tile gid="83"/>
    <tile gid="83"/>
    <tile gid="83"/>
@@ -5492,10 +5515,10 @@
    <tile gid="83"/>
    <tile gid="83"/>
    <tile gid="83"/>
-   <tile gid="189"/>
+   <tile gid="193"/>
    <tile gid="188"/>
    <tile gid="188"/>
-   <tile gid="189"/>
+   <tile gid="192"/>
    <tile gid="83"/>
    <tile gid="83"/>
    <tile gid="83"/>
@@ -5553,8 +5576,8 @@
    <tile gid="83"/>
    <tile gid="83"/>
    <tile gid="83"/>
-   <tile gid="189"/>
-   <tile gid="189"/>
+   <tile gid="191"/>
+   <tile gid="191"/>
    <tile gid="83"/>
    <tile gid="83"/>
    <tile gid="83"/>
@@ -5651,14 +5674,14 @@
    <tile gid="188"/>
    <tile gid="188"/>
    <tile gid="188"/>
-   <tile gid="189"/>
+   <tile gid="192"/>
    <tile gid="83"/>
    <tile gid="83"/>
    <tile gid="83"/>
    <tile gid="83"/>
    <tile/>
    <tile/>
-   <tile gid="189"/>
+   <tile gid="193"/>
    <tile gid="188"/>
    <tile/>
    <tile gid="83"/>
@@ -5711,14 +5734,14 @@
    <tile gid="83"/>
    <tile gid="83"/>
    <tile gid="188"/>
-   <tile gid="189"/>
+   <tile gid="192"/>
    <tile gid="83"/>
    <tile gid="83"/>
    <tile gid="83"/>
    <tile gid="83"/>
    <tile/>
    <tile/>
-   <tile gid="189"/>
+   <tile gid="193"/>
    <tile gid="188"/>
    <tile gid="83"/>
    <tile gid="83"/>
@@ -5771,14 +5794,14 @@
    <tile/>
    <tile/>
    <tile gid="188"/>
-   <tile gid="189"/>
+   <tile gid="192"/>
    <tile/>
    <tile/>
    <tile gid="83"/>
    <tile gid="83"/>
    <tile/>
    <tile/>
-   <tile gid="189"/>
+   <tile gid="193"/>
    <tile gid="188"/>
    <tile gid="83"/>
    <tile gid="83"/>
@@ -5831,14 +5854,14 @@
    <tile gid="83"/>
    <tile/>
    <tile gid="188"/>
-   <tile gid="189"/>
+   <tile gid="192"/>
    <tile/>
    <tile/>
    <tile/>
    <tile gid="83"/>
    <tile/>
    <tile/>
-   <tile gid="189"/>
+   <tile gid="193"/>
    <tile gid="188"/>
    <tile/>
    <tile gid="83"/>
@@ -5874,92 +5897,6 @@
    <tile/>
    <tile/>
    <tile/>
-   <tile/>
-   <tile/>
-   <tile/>
-   <tile/>
-   <tile/>
-   <tile/>
-   <tile/>
-   <tile gid="188"/>
-   <tile gid="189"/>
-   <tile gid="189"/>
-   <tile gid="189"/>
-   <tile gid="188"/>
-   <tile gid="83"/>
-   <tile gid="83"/>
-   <tile gid="83"/>
-   <tile/>
-   <tile gid="188"/>
-   <tile gid="189"/>
-   <tile/>
-   <tile/>
-   <tile/>
-   <tile/>
-   <tile/>
-   <tile/>
-   <tile gid="189"/>
-   <tile gid="188"/>
-   <tile/>
-   <tile/>
-   <tile/>
-   <tile/>
-   <tile/>
-   <tile/>
-   <tile/>
-   <tile gid="188"/>
-   <tile/>
-   <tile/>
-   <tile/>
-   <tile/>
-   <tile/>
-   <tile/>
-   <tile/>
-   <tile/>
-   <tile/>
-   <tile/>
-   <tile/>
-   <tile/>
-   <tile/>
-   <tile/>
-   <tile/>
-   <tile/>
-   <tile gid="188"/>
-   <tile/>
-   <tile/>
-   <tile/>
-   <tile/>
-   <tile/>
-   <tile/>
-   <tile/>
-   <tile/>
-   <tile/>
-   <tile/>
-   <tile/>
-   <tile/>
-   <tile/>
-   <tile/>
-   <tile/>
-   <tile/>
-   <tile gid="188"/>
-   <tile gid="188"/>
-   <tile gid="188"/>
-   <tile gid="188"/>
-   <tile gid="188"/>
-   <tile gid="83"/>
-   <tile gid="83"/>
-   <tile/>
-   <tile/>
-   <tile gid="188"/>
-   <tile gid="189"/>
-   <tile/>
-   <tile/>
-   <tile/>
-   <tile/>
-   <tile/>
-   <tile/>
-   <tile gid="189"/>
-   <tile gid="188"/>
    <tile/>
    <tile/>
    <tile/>
@@ -5970,6 +5907,90 @@
    <tile gid="188"/>
    <tile gid="189"/>
    <tile gid="189"/>
+   <tile gid="189"/>
+   <tile gid="188"/>
+   <tile gid="83"/>
+   <tile gid="83"/>
+   <tile gid="83"/>
+   <tile/>
+   <tile gid="188"/>
+   <tile gid="192"/>
+   <tile/>
+   <tile/>
+   <tile/>
+   <tile/>
+   <tile/>
+   <tile/>
+   <tile gid="193"/>
+   <tile gid="188"/>
+   <tile/>
+   <tile/>
+   <tile/>
+   <tile/>
+   <tile/>
+   <tile/>
+   <tile/>
+   <tile gid="188"/>
+   <tile/>
+   <tile/>
+   <tile/>
+   <tile/>
+   <tile/>
+   <tile/>
+   <tile/>
+   <tile/>
+   <tile/>
+   <tile/>
+   <tile/>
+   <tile/>
+   <tile/>
+   <tile/>
+   <tile/>
+   <tile/>
+   <tile gid="188"/>
+   <tile/>
+   <tile/>
+   <tile/>
+   <tile/>
+   <tile/>
+   <tile/>
+   <tile/>
+   <tile/>
+   <tile/>
+   <tile/>
+   <tile/>
+   <tile/>
+   <tile/>
+   <tile/>
+   <tile/>
+   <tile/>
+   <tile gid="188"/>
+   <tile gid="188"/>
+   <tile gid="188"/>
+   <tile gid="188"/>
+   <tile gid="188"/>
+   <tile gid="83"/>
+   <tile gid="83"/>
+   <tile/>
+   <tile/>
+   <tile gid="188"/>
+   <tile gid="192"/>
+   <tile/>
+   <tile/>
+   <tile/>
+   <tile/>
+   <tile/>
+   <tile/>
+   <tile gid="193"/>
+   <tile gid="188"/>
+   <tile/>
+   <tile/>
+   <tile/>
+   <tile/>
+   <tile/>
+   <tile/>
+   <tile/>
+   <tile gid="188"/>
    <tile gid="189"/>
    <tile gid="189"/>
    <tile gid="189"/>
@@ -5984,41 +6005,43 @@
    <tile gid="189"/>
    <tile gid="189"/>
    <tile gid="189"/>
-   <tile gid="188"/>
-   <tile/>
-   <tile/>
-   <tile/>
-   <tile/>
-   <tile/>
-   <tile/>
-   <tile/>
-   <tile/>
-   <tile/>
-   <tile/>
-   <tile/>
-   <tile/>
-   <tile/>
-   <tile/>
-   <tile/>
-   <tile/>
-   <tile/>
-   <tile/>
-   <tile/>
-   <tile gid="83"/>
-   <tile gid="83"/>
-   <tile gid="83"/>
-   <tile gid="83"/>
-   <tile/>
-   <tile/>
-   <tile gid="188"/>
    <tile gid="189"/>
+   <tile gid="189"/>
+   <tile gid="188"/>
+   <tile/>
+   <tile/>
+   <tile/>
+   <tile/>
+   <tile/>
+   <tile/>
+   <tile/>
+   <tile/>
+   <tile/>
+   <tile/>
+   <tile/>
+   <tile/>
+   <tile/>
+   <tile/>
+   <tile/>
+   <tile/>
+   <tile/>
+   <tile/>
+   <tile/>
+   <tile gid="83"/>
+   <tile gid="83"/>
+   <tile gid="83"/>
+   <tile gid="83"/>
+   <tile/>
+   <tile/>
+   <tile gid="188"/>
    <tile gid="190"/>
    <tile gid="190"/>
    <tile gid="190"/>
    <tile gid="190"/>
    <tile gid="190"/>
    <tile gid="190"/>
-   <tile gid="189"/>
+   <tile gid="190"/>
+   <tile gid="190"/>
    <tile gid="188"/>
    <tile/>
    <tile/>

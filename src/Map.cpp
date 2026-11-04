@@ -94,6 +94,7 @@ bool Map::Unload()
 
 	// Datos propios del mapa
 	tileTypes.clear();
+	tileColliderShapes.clear();
 	playerSpawn = Vector2D(0.0f, 0.0f);
 	mapLoaded = false;
 
@@ -153,17 +154,23 @@ bool Map::Load(std::string path, std::string fileName)
 				ret = false;
 			}
 			
-			// Guardar el "type" de cada tile que lo tenga (tileset de colisiones)
+			// Guardar las propiedades de cada tile que las tenga (tileset de colisiones):
+			// "type", y la forma del collider "colliderSize" + "colliderSide"
 			for (pugi::xml_node tileNode = tilesetNode.child("tile"); tileNode; tileNode = tileNode.next_sibling("tile"))
 			{
 				int localId = tileNode.attribute("id").as_int();
+				int gid = tileSet.firstGid + localId;
 
 				for (pugi::xml_node prop = tileNode.child("properties").child("property"); prop; prop = prop.next_sibling("property"))
 				{
-					if (std::string(prop.attribute("name").as_string()) == "type")
-					{
-						tileTypes[tileSet.firstGid + localId] = prop.attribute("value").as_string();
-					}
+					std::string propName = prop.attribute("name").as_string();
+
+					if (propName == "type")
+						tileTypes[gid] = prop.attribute("value").as_string();
+					else if (propName == "colliderSize")
+						tileColliderShapes[gid].size = prop.attribute("value").as_int();
+					else if (propName == "colliderSide")
+						tileColliderShapes[gid].side = prop.attribute("value").as_string();
 				}
 			}
 
@@ -232,11 +239,29 @@ bool Map::Load(std::string path, std::string fileName)
 							else if (typeIt->second == "void")   ctype = ColliderType::VOID;
 
 							Vector2D mapCoord = MapToWorld(i, j);
-							PhysBody* body = Engine::GetInstance().physics->CreateRectangle((int)mapCoord.getX() + mapData.tileWidth / 2,
-																							(int)mapCoord.getY() + mapData.tileHeight / 2,
-																							mapData.tileWidth, 
-																							mapData.tileHeight, 
-																							bodyType::STATIC);
+							int tileX = (int)mapCoord.getX();
+							int tileY = (int)mapCoord.getY();
+
+							// Por defecto, el collider ocupa el tile entero
+							int w = mapData.tileWidth;
+							int h = mapData.tileHeight;
+							int centerX = tileX + w / 2;
+							int centerY = tileY + h / 2;
+
+							// Si Tiled define una forma, recortar dejando el collider pegado a ese lado
+							auto shapeIt = tileColliderShapes.find(gid);
+							if (shapeIt != tileColliderShapes.end() && shapeIt->second.size > 0)
+							{
+								int size = shapeIt->second.size;
+								const std::string& side = shapeIt->second.side;
+
+								if (side == "bottom") { h = size; centerY = tileY + mapData.tileHeight - size / 2; }
+								else if (side == "top") { h = size; centerY = tileY + size / 2; }
+								else if (side == "left") { w = size; centerX = tileX + size / 2; }
+								else if (side == "right") { w = size; centerX = tileX + mapData.tileWidth - size / 2; }
+							}
+
+							PhysBody* body = Engine::GetInstance().physics->CreateRectangle(centerX, centerY, w, h, bodyType::STATIC);
 							body->ctype = ctype;
 							colliders.push_back(body);
 						}
