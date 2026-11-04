@@ -106,6 +106,8 @@ void Player::Load() {
 	pugi::xml_node movement = parameters.child("movement");
 	speed = movement.attribute("speed").as_float(speed);         
 	jumpSpeed = movement.attribute("jumpSpeed").as_float(jumpSpeed);
+	doubleJumpSpeed = movement.attribute("doubleJumpSpeed").as_float(doubleJumpSpeed);
+	maxJumps = movement.attribute("maxJumps").as_int(maxJumps);
 	godSpeed = movement.attribute("godSpeed").as_float(godSpeed);
 
 	texture = Engine::GetInstance().textures->Load(parameters.child("texture").attribute("path").as_string());
@@ -120,6 +122,7 @@ void Player::Load() {
 	// Efectos de sonido, rutas desde config.xml
 	jumpFxId = Engine::GetInstance().audio->LoadFx(parameters.child("sounds").attribute("jump").as_string());
 	deathFxId = Engine::GetInstance().audio->LoadFx(parameters.child("sounds").attribute("death").as_string());
+	doubleJumpFxId = Engine::GetInstance().audio->LoadFx(parameters.child("sounds").attribute("doubleJump").as_string());
 
 }
 bool Player::CleanUp()
@@ -199,6 +202,7 @@ void Player::OnSensorBegin(b2ShapeId sensor, PhysBody* other)
 	if (other->ctype == ColliderType::PLATFORM) {
 		groundContacts++;
 		isGrounded = true;
+		jumpsLeft = maxJumps - 1;
 	}
 	
 	
@@ -246,10 +250,19 @@ void Player::Move()
 // Salta solo si se ha pedido y estï¿½ tocando el suelo
 void Player::Jump()
 {
-	if (jumpRequested && isGrounded) {
+	if (!jumpRequested) return; 
+
+	if (isGrounded) {
 		velocity.y = -jumpSpeed;
-		Engine::GetInstance().audio->PlayFx(jumpFxId);
 		isGrounded = false;
+		jumpsLeft = maxJumps - 1;
+		Engine::GetInstance().audio->PlayFx(jumpFxId);
+
+	}
+	else if(jumpsLeft > 0){
+		velocity.y = -doubleJumpSpeed;
+		jumpsLeft--;
+		Engine::GetInstance().audio->PlayFx(doubleJumpFxId);
 	}
 }
 
@@ -282,6 +295,7 @@ void Player::Respawn() {
 	Engine::GetInstance().physics->SetLinearVelocity(pbody, 0, 0);
 	b2Body_SetAwake(pbody->body, true);
 	isReversed = false;
+	jumpsLeft = 0;
 	anims.SetCurrent("idle");
 }
 

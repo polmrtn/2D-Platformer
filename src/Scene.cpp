@@ -137,7 +137,9 @@ void Scene::UpdateCamera()
 	// Límites: no enseñar nada fuera del mapa.
 	// Si el mapa es más pequeño que la pantalla, la cámara se queda en 0.
 	float minX = std::min(screenW - mapSize.getX() * scale, 0.0f);
-	float minY = std::min(screenH - mapSize.getY() * scale, 0.0f);
+	// La cámara no baja hasta el final: las últimas filas (fondo de los pozos) quedan fuera de pantalla
+	float hiddenBottom = configParameters.child("camera").attribute("hiddenBottom").as_float();
+	float minY = std::min(screenH - (mapSize.getY() - hiddenBottom) * scale, 0.0f);
 
 	Engine::GetInstance().render->camera.x = std::clamp(camX, minX, 0.0f);
 	Engine::GetInstance().render->camera.y = std::clamp(camY, minY, 0.0f);

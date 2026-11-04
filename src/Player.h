@@ -53,6 +53,8 @@ public:
 	// Declare player parameters
 	float speed = 0.0f;
 	float jumpSpeed = 0.0;
+	float doubleJumpSpeed = 0.0f;
+	int maxJumps = 1;
 	float godSpeed = 0.0f;
 	bool godMode = false;
 
@@ -70,6 +72,8 @@ private:
 	// Audio fx
 	int pickCoinFxId;
 	int jumpFxId = 0;
+	int doubleJumpFxId = 0;
+	int jumpsLeft = 0;      
 	int deathFxId = 0;
 	bool isReversed = false;
 	bool isDead = false;
