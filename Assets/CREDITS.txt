@@ -1,13 +1,20 @@
-ASSETS DE TERCEROS
+THIRD-PARTY ASSETS
 
 Tileset: "Game Tileset" by Askariot
 https://askariot.itch.io/game-tileset
-Licencia: gratuito. El autor indica "You can do whatever you want with them".
-Archivo: Assets/Maps/Game_Assets.png
+Licence: free. The author states "You can do whatever you want with them".
+File: Assets/Maps/Game_Assets.png
 
-Personaje: "2D Complete Platformer Character Pack" by Ariel Oliveira (oarielg)
+Character: "2D Complete Platformer Character Pack" by Ariel Oliveira (oarielg)
 https://oarielg.itch.io/2d-complete-platformer-character-pack
-Licencia: gratuito (name your own price), sin licencia explícita.
-Archivo: Assets/Textures/player_sprites.png
+Licence: free (name your own price), no explicit licence.
+File: Assets/Textures/player_sprites.png
 
-Tileset de colisiones y panel de ayuda (MapMetadata16.png, help.png): creados por el equipo.
+Music and sound effects: taken from OpenGameArt
+https://opengameart.org/
+Files: Assets/Audio/Music/dungeon.wav
+       Assets/Audio/Fx/jump.wav
+       Assets/Audio/Fx/doublejump.wav
+       Assets/Audio/Fx/death.wav
+
+Collision tileset and help panel (MapMetadata16.png, help.png): made by the team.
