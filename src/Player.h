@@ -34,6 +34,10 @@ public:
 	void Move();
 	
 	void Jump();
+
+	void LimitFallSpeed();
+
+	void ApplyGravity();
 	
 	void UpdateAnimation();
 	
@@ -57,6 +61,9 @@ public:
 	int maxJumps = 1;
 	float godSpeed = 0.0f;
 	bool godMode = false;
+	float maxFallSpeed = 0.0f;
+	float gravityScale = 1.0f;
+	float riseGravityScale = 1.0f;
 
 	SDL_Texture* texture;
 	int texW, texH;

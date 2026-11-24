@@ -11,7 +11,7 @@
   </render>
 
   <window>
-    <resolution width="1280" height="720" scale="3"/>
+    <resolution width="1280" height="720" scale="2.5"/>
     <fullscreen value="false"/>
     <borderless value="false"/>
     <resizable value="false"/>
@@ -31,7 +31,7 @@
 		<player>
 			<texture path="Assets/Textures/player_sprites.png"/>
 			<animations tsx="Assets/Textures/player.tsx"/>
-			<movement speed="2.0" jumpSpeed="4.0" doubleJumpSpeed="3.5" maxJumps="2" godSpeed="4.0"/>
+			<movement speed="2.0" jumpSpeed="4.0" doubleJumpSpeed="3.5" maxJumps="2" godSpeed="4.0" maxFallSpeed="8.0" gravityScale="0.5" riseGravityScale="1.0"/>
 			<frame width="16" height="16"/>
 			<audiofx path="Assets/Audio/Fx/coin.wav"/>
 			<sounds jump="Assets/Audio/Fx/jump.wav" death="Assets/Audio/Fx/death.wav" doubleJump="Assets/Audio/Fx/doublejump.wav"/>
