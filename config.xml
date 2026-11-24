@@ -20,7 +20,7 @@
 
 	<scene>
 		<map path="Assets/Maps/" name="Level1.tmx"/>
-		<camera deadZoneY="100" hiddenBottom="32"/>
+		<camera deadZoneY="100" hiddenBottom="32" lookDown="150"/>
 		<help path="Assets/Textures/help.png"/>
 		<music path="Assets/Audio/Music/dungeon.wav"/>
 	</scene>
@@ -31,7 +31,7 @@
 		<player>
 			<texture path="Assets/Textures/player_sprites.png"/>
 			<animations tsx="Assets/Textures/player.tsx"/>
-			<movement speed="2.0" jumpSpeed="4.0" doubleJumpSpeed="3.5" maxJumps="2" godSpeed="4.0" maxFallSpeed="8.0" gravityScale="0.5" riseGravityScale="1.0"/>
+			<movement speed="3.0" jumpSpeed="6.0" doubleJumpSpeed="5.25" maxJumps="2" godSpeed="4.0" maxFallSpeed="12.0" gravityScale="1.125" riseGravityScale="2.25"/>
 			<frame width="16" height="16"/>
 			<audiofx path="Assets/Audio/Fx/coin.wav"/>
 			<sounds jump="Assets/Audio/Fx/jump.wav" death="Assets/Audio/Fx/death.wav" doubleJump="Assets/Audio/Fx/doublejump.wav"/>
