@@ -224,47 +224,64 @@ bool Map::Load(std::string path, std::string fileName)
 		{
 			const Properties::Property* collisionLayer = layer.properties.GetProperty("Collision");
 			if (collisionLayer != nullptr && collisionLayer->value == true) {
-				for (int i = 0; i < mapData.width; i++) {
-					for (int j = 0; j < mapData.height; j++) {
+				// Fila a fila (j fuera, i dentro) para poder juntar tiles seguidos en horizontal
+				for (int j = 0; j < mapData.height; j++) {
+					for (int i = 0; i < mapData.width; i++) {
 
 						int gid = layer.Get(i, j);
 						auto typeIt = tileTypes.find(gid);
+						if (gid == 0 || typeIt == tileTypes.end()) continue;
 
-						if (gid != 0 && typeIt != tileTypes.end()) {
+						// Tipo de collider según la propiedad "type" del tile en Tiled
+						ColliderType ctype = ColliderType::UNKNOWN;
+						if (typeIt->second == "platform")    ctype = ColliderType::PLATFORM;
+						else if (typeIt->second == "damage") ctype = ColliderType::DAMAGE;
+						else if (typeIt->second == "void")   ctype = ColliderType::VOID;
 
-							// Tipo de collider según la propiedad "type" del tile en Tiled
-							ColliderType ctype = ColliderType::UNKNOWN;
-							if (typeIt->second == "platform")    ctype = ColliderType::PLATFORM;
-							else if (typeIt->second == "damage") ctype = ColliderType::DAMAGE;
-							else if (typeIt->second == "void")   ctype = ColliderType::VOID;
+						Vector2D mapCoord = MapToWorld(i, j);
+						int tileX = (int)mapCoord.getX();
+						int tileY = (int)mapCoord.getY();
 
-							Vector2D mapCoord = MapToWorld(i, j);
-							int tileX = (int)mapCoord.getX();
-							int tileY = (int)mapCoord.getY();
+						// Por defecto, el collider ocupa el tile entero
+						int w = mapData.tileWidth;
+						int h = mapData.tileHeight;
+						int centerX = tileX + w / 2;
+						int centerY = tileY + h / 2;
 
-							// Por defecto, el collider ocupa el tile entero
-							int w = mapData.tileWidth;
-							int h = mapData.tileHeight;
-							int centerX = tileX + w / 2;
-							int centerY = tileY + h / 2;
+						auto shapeIt = tileColliderShapes.find(gid);
+						bool hasShape = (shapeIt != tileColliderShapes.end() && shapeIt->second.size > 0);
+						
+						if (hasShape) {
+							int size = shapeIt->second.size;
+							const std::string& side = shapeIt->second.side;
 
-							// Si Tiled define una forma, recortar dejando el collider pegado a ese lado
-							auto shapeIt = tileColliderShapes.find(gid);
-							if (shapeIt != tileColliderShapes.end() && shapeIt->second.size > 0)
-							{
-								int size = shapeIt->second.size;
-								const std::string& side = shapeIt->second.side;
+							if (side == "bottom") { h = size; centerY = tileY + mapData.tileHeight - size / 2; }
+							else if (side == "top") { h = size; centerY = tileY + size / 2; }
+							else if (side == "left") { w = size; centerX = tileX + size / 2; }
+							else if (side == "right") { w = size; centerX = tileX + mapData.tileWidth - size / 2; }
+						}
+						else{
+							int run = 1; 
+							while (i + run < mapData.width) {
+								int nextGid = layer.Get(i + run, j);
+								auto nextType = tileTypes.find(nextGid);
+								if (nextGid == 0 || nextType == tileTypes.end() || nextType->second != typeIt->second) break;
 
-								if (side == "bottom") { h = size; centerY = tileY + mapData.tileHeight - size / 2; }
-								else if (side == "top") { h = size; centerY = tileY + size / 2; }
-								else if (side == "left") { w = size; centerX = tileX + size / 2; }
-								else if (side == "right") { w = size; centerX = tileX + mapData.tileWidth - size / 2; }
+								auto nextShape = tileColliderShapes.find(nextGid);
+								if (nextShape != tileColliderShapes.end() && nextShape->second.size > 0) break;
+
+								run++;
 							}
 
-							PhysBody* body = Engine::GetInstance().physics->CreateRectangle(centerX, centerY, w, h, bodyType::STATIC);
-							body->ctype = ctype;
-							colliders.push_back(body);
+							w = run * mapData.tileWidth;
+							centerX = tileX + w / 2;
+							i += run - 1; // saltar los tiles que ya forman parte de este rectángulo
+
 						}
+
+						PhysBody* body = Engine::GetInstance().physics->CreateRectangle(centerX, centerY, w, h, bodyType::STATIC);
+						body->ctype = ctype;
+						colliders.push_back(body);
 					}
 				}
 			}

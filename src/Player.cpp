@@ -48,6 +48,8 @@ bool Player::Start()
 	// L08: TODO 7: Assign collider type
 	pbody->ctype = ColliderType::PLAYER;
 
+	b2Body_SetGravityScale(pbody->body, gravityScale);
+
 	//setea feetsensor y crea un sensor, el sensor se guarda en la variable feetsensor para usos recreativos mas adelante
 	feetSensor = Engine::GetInstance().physics->AddSensorShape(pbody, (int)position.getX() , (int)position.getY() + texW/2 , texW / 4, texH / 3);
 	return true;
@@ -71,6 +73,8 @@ bool Player::Update(float dt)
 	else {
 		Move();
 		Jump();
+		ApplyGravity();
+		LimitFallSpeed();
 	}
 
 	UpdateAnimation();
@@ -109,6 +113,9 @@ void Player::Load() {
 	doubleJumpSpeed = movement.attribute("doubleJumpSpeed").as_float(doubleJumpSpeed);
 	maxJumps = movement.attribute("maxJumps").as_int(maxJumps);
 	godSpeed = movement.attribute("godSpeed").as_float(godSpeed);
+	maxFallSpeed = movement.attribute("maxFallSpeed").as_float(maxFallSpeed);
+	gravityScale = movement.attribute("gravityScale").as_float(gravityScale);
+	riseGravityScale = movement.attribute("riseGravityScale").as_float(riseGravityScale);
 
 	texture = Engine::GetInstance().textures->Load(parameters.child("texture").attribute("path").as_string());
 	texW = parameters.child("frame").attribute("width").as_int();
@@ -266,6 +273,21 @@ void Player::Jump()
 	}
 }
 
+void Player::LimitFallSpeed()
+{
+	if (maxFallSpeed <= 0.0f) return;
+
+	if (velocity.y > maxFallSpeed)
+		velocity.y = maxFallSpeed;
+}
+
+void Player::ApplyGravity()
+{
+	// Subiendo (velocity.y negativa): gravedad de subida; cayendo o en el suelo: gravedad de caída
+	float scale = (velocity.y < 0.0f) ? riseGravityScale : gravityScale;
+	b2Body_SetGravityScale(pbody->body, scale);
+}
+
 void Player::UpdateAnimation() {
 	if (isDead) {
 		
@@ -305,7 +327,7 @@ void Player::ToggleGodMode()
 	godMode = !godMode;
 
 	// Sin gravedad en god mode; gravedad normal al salir
-	b2Body_SetGravityScale(pbody->body, godMode ? 0.0f : 1.0f);
+	b2Body_SetGravityScale(pbody->body, godMode ? 0.0f : gravityScale);
 
 	// Parar al player para que no siga con la velocidad que llevaba
 	Engine::GetInstance().physics->SetLinearVelocity(pbody, 0, 0);
