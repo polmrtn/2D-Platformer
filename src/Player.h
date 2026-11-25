@@ -37,6 +37,14 @@ public:
 
 	void LimitFallSpeed();
 
+	void Dash(float dt);
+
+	void DownDash(float dt);
+
+	void Shoot();
+
+	void RefillAmmo();
+
 	void ApplyGravity();
 	
 	void UpdateAnimation();
@@ -89,4 +97,28 @@ private:
 
 	int moveDir = 0; 
 	bool jumpRequested = false; 
+
+	// Disparo
+	int maxAmmo = 0;     // balas al recargar (config)
+	int ammo = 0;        // balas que quedan
+	int shootX = 0;   // -1 izquierda, 1 derecha, 0 nada
+	int shootY = 0;   // -1 arriba, 0 nada
+
+	// Dash lateral
+	float dashSpeed = 0.0f;         // velocidad durante el dash (config)
+	float dashDuration = 0.0f;      // cuánto dura, en segundos (config)
+	float dashTimer = 0.0f;         // tiempo que le queda al dash actual
+	int dashDir = 1;                // -1 izquierda, 1 derecha
+	bool isDashing = false;
+	bool airDashAvailable = true;   // en el aire solo se puede hacer uno hasta tocar suelo
+	bool dashRequested = false;
+
+	// Dash hacia abajo (ataque)
+	float downDashSpeed = 0.0f;
+	float downDashDuration = 0.0f;
+	float downDashCooldown = 0.0f;       // segundos de recarga (config)
+	float downDashTimer = 0.0f;          // tiempo que le queda al dash actual
+	float downDashCooldownTimer = 0.0f;  // tiempo que falta para poder usarlo otra vez
+	bool isDownDashing = false;
+	bool downDashRequested = false;
 };

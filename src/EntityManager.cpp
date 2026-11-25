@@ -5,6 +5,7 @@
 #include "Textures.h"
 #include "Scene.h"
 #include "Log.h"
+#include "Projectile.h"
 
 EntityManager::EntityManager() : Module()
 {
@@ -59,6 +60,9 @@ std::shared_ptr<Entity> EntityManager::CreateEntity(EntityType type)
 		break;
 	case EntityType::ITEM:
 		entity = std::make_shared<Item>();
+		break;
+	case EntityType::PROJECTILE:
+		entity = std::make_shared<Projectile>();
 		break;
 	default:
 		LOG("Error in EntityManager::CreateEntity: Unknown entity type");
