@@ -82,6 +82,8 @@ bool Player::Update(float dt)
 		Shoot();
 	}
 
+	if (shootAnimTimer > 0.0f) shootAnimTimer -= dt;
+	if (landTimer > 0.0f) landTimer -= dt;
 	UpdateAnimation();
 
 	// Apply velocity via helper
@@ -128,8 +130,10 @@ void Player::Load() {
 	downDashSpeed = dash.attribute("downSpeed").as_float(downDashSpeed);
 	downDashDuration = dash.attribute("downDuration").as_float(downDashDuration);
 	downDashCooldown = dash.attribute("downCooldown").as_float(downDashCooldown);
+	landTime = dash.attribute("landTime").as_float(landTime);
 
 	maxAmmo = parameters.child("shoot").attribute("ammo").as_int(maxAmmo);
+	shootAnimTime = parameters.child("shoot").attribute("animTime").as_float(shootAnimTime);
 	ammo = maxAmmo;
 
 	texture = Engine::GetInstance().textures->Load(parameters.child("texture").attribute("path").as_string());
@@ -222,6 +226,9 @@ void Player::OnCollision(PhysBody* physA, PhysBody* physB)
 void Player::OnSensorBegin(b2ShapeId sensor, PhysBody* other)
 {
 	if (other->ctype == ColliderType::PLATFORM) {
+		// Si venía de un dash hacia abajo, mostrar el sprite de aterrizaje
+		if (isDownDashing || downDashFalling) landTimer = landTime;
+		downDashFalling = false;
 		groundContacts++;
 		isGrounded = true;
 		jumpsLeft = maxJumps - 1;
@@ -348,6 +355,7 @@ void Player::DownDash(float dt)
 	{
 		isDashing = false;   // si venía de un dash lateral, se corta y pasa al de abajo
 		isDownDashing = true;
+		downDashFalling = true;
 		downDashTimer = downDashDuration;
 		downDashCooldownTimer = downDashCooldown;
 	}
@@ -377,6 +385,7 @@ void Player::Shoot()
 	if (shootX < 0) isReversed = true;
 	else if (shootX > 0) isReversed = false;
 
+	shootAnimTimer = shootAnimTime;   // mostrar la pose de disparo un momento
 	ammo--;
 	LOG("Shoot: ammo %d/%d", ammo, maxAmmo);
 }
@@ -388,9 +397,24 @@ void Player::RefillAmmo()
 
 void Player::UpdateAnimation() {
 	if (isDead) {
-		
-		anims.SetCurrent("death");   
-		return;                    
+		anims.SetCurrent("death");
+		return;
+	}
+	if (landTimer > 0.0f) {
+		anims.SetCurrent("downDashLand");
+		return;
+	}
+	if (isDownDashing || downDashFalling) {
+		anims.SetCurrent("downDash");
+		return;
+	}
+	if (isDashing) {
+		anims.SetCurrent("dash");
+		return;
+	}
+	if (shootAnimTimer > 0.0f) {
+		anims.SetCurrent("shoot");
+		return;
 	}
 	if (!isGrounded && !godMode) {
 		anims.SetCurrent("jump");
@@ -399,8 +423,7 @@ void Player::UpdateAnimation() {
 	if (velocity.x == 0) {
 		anims.SetCurrent("idle");
 	}
-	else if (velocity.x != 0 && isMoving) {
-		
+	else if (isMoving) {
 		anims.SetCurrent("move");
 	}
 }
