@@ -3,6 +3,7 @@
 #include "Render.h"
 #include "Physics.h"
 #include "Log.h"
+#include "Textures.h"
 
 Projectile::Projectile() : Entity(EntityType::PROJECTILE)
 {
@@ -24,6 +25,11 @@ bool Projectile::Start()
     pbody->ctype = ColliderType::PROJECTILE;
     b2Body_SetGravityScale(pbody->body, 0.0f);   // va en línea recta, no cae
 
+    // Sprite y animación del config
+    texture = Engine::GetInstance().textures->Load(parameters.attribute("texture").as_string());
+    anims.LoadFromTSX(parameters.attribute("tsx").as_string());
+    anims.SetCurrent("spin");
+
     return true;
 }
 
@@ -41,14 +47,15 @@ bool Projectile::Update(float dt)
     lifetime -= dt;
     if (lifetime <= 0.0f) Destroy();
 
+    anims.Update(dt);   // avanzar la animación de giro
+
     return true;
 }
 
 bool Projectile::Draw()
 {
-    // Provisional hasta tener sprite: un cuadrado blanco
-    SDL_Rect rect = { (int)position.getX() - size / 2, (int)position.getY() - size / 2, size, size };
-    Engine::GetInstance().render->DrawRectangle(rect, 255, 255, 255);
+    SDL_Rect frame = anims.GetCurrentFrame();
+    Engine::GetInstance().render->DrawTexture(texture, (int)position.getX() - size / 2, (int)position.getY() - size / 2, &frame);
     return true;
 }
 
@@ -60,6 +67,13 @@ bool Projectile::CleanUp()
         Engine::GetInstance().physics->DeletePhysBody(pbody);
         pbody = nullptr;
     }
+
+    if (texture != nullptr)
+    {
+        Engine::GetInstance().textures->UnLoad(texture);
+        texture = nullptr;
+    }
+
     return true;
 }
 

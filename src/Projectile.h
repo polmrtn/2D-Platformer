@@ -1,6 +1,9 @@
 #pragma once
 
 #include "Entity.h"
+#include "Animation.h"
+
+struct SDL_Texture;
 
 class Projectile : public Entity
 {
@@ -25,4 +28,7 @@ private:
     float lifetime = 0.0f;   // segundos que le quedan antes de desaparecer
     int size = 4;            // lado del cuadrado, en píxeles
     PhysBody* pbody = nullptr;
+
+    SDL_Texture* texture = nullptr;
+    AnimationSet anims;
 };

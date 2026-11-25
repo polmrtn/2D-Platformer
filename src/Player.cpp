@@ -259,7 +259,7 @@ void Player::HandleInput()
 	jumpRequested = (Engine::GetInstance().input->GetKey(SDL_SCANCODE_SPACE) == KEY_DOWN);
 	// Shift = dash; con S pulsada, dash hacia abajo; si no, dash lateral
 	dashRequested = (Engine::GetInstance().input->GetKey(SDL_SCANCODE_LSHIFT) == KEY_DOWN);
-	downDashRequested = (Engine::GetInstance().input->GetKey(SDL_SCANCODE_S) == KEY_DOWN);
+	downDashRequested = (Engine::GetInstance().input->GetKey(SDL_SCANCODE_DOWN) == KEY_DOWN);
 
 	// Flechas: disparo hacia arriba, izquierda o derecha (hacia abajo se ataca con el dash)
 	shootX = 0;
