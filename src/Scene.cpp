@@ -125,8 +125,11 @@ void Scene::UpdateCamera()
 	float camY = Engine::GetInstance().render->camera.y;
 
 	float playerScreenY = camY + player->position.getY() * scale;   // dónde está el player en la pantalla
-	float zoneTop = screenH / 2.0f - deadZoneY;
-	float zoneBottom = screenH / 2.0f + deadZoneY;
+	
+	float lookDown = configParameters.child("camera").attribute("lookDown").as_float();
+	float zoneCenter = screenH / 2.0f - lookDown; 
+	float zoneTop = zoneCenter - deadZoneY;
+	float zoneBottom = zoneCenter + deadZoneY;
 
 	if (playerScreenY < zoneTop)         camY += zoneTop - playerScreenY;       // se sale por arriba: la cámara sube
 	else if (playerScreenY > zoneBottom) camY -= playerScreenY - zoneBottom;    // se sale por abajo: la cámara baja

@@ -7,6 +7,8 @@
 #include "Physics.h"
 #include "Audio.h"
 #include "Map.h"
+#include "EntityManager.h"
+#include "Projectile.h"
 
 Player::Player() : Entity(EntityType::PLAYER)
 {
@@ -73,8 +75,11 @@ bool Player::Update(float dt)
 	else {
 		Move();
 		Jump();
+		Dash(dt);
+		DownDash(dt);
 		ApplyGravity();
 		LimitFallSpeed();
+		Shoot();
 	}
 
 	UpdateAnimation();
@@ -116,6 +121,16 @@ void Player::Load() {
 	maxFallSpeed = movement.attribute("maxFallSpeed").as_float(maxFallSpeed);
 	gravityScale = movement.attribute("gravityScale").as_float(gravityScale);
 	riseGravityScale = movement.attribute("riseGravityScale").as_float(riseGravityScale);
+
+	pugi::xml_node dash = parameters.child("dash");
+	dashSpeed = dash.attribute("speed").as_float(dashSpeed);
+	dashDuration = dash.attribute("duration").as_float(dashDuration);
+	downDashSpeed = dash.attribute("downSpeed").as_float(downDashSpeed);
+	downDashDuration = dash.attribute("downDuration").as_float(downDashDuration);
+	downDashCooldown = dash.attribute("downCooldown").as_float(downDashCooldown);
+
+	maxAmmo = parameters.child("shoot").attribute("ammo").as_int(maxAmmo);
+	ammo = maxAmmo;
 
 	texture = Engine::GetInstance().textures->Load(parameters.child("texture").attribute("path").as_string());
 	texW = parameters.child("frame").attribute("width").as_int();
@@ -210,6 +225,7 @@ void Player::OnSensorBegin(b2ShapeId sensor, PhysBody* other)
 		groundContacts++;
 		isGrounded = true;
 		jumpsLeft = maxJumps - 1;
+		airDashAvailable = true;
 	}
 	
 	
@@ -241,6 +257,16 @@ void Player::HandleInput()
 	if (Engine::GetInstance().input->GetKey(SDL_SCANCODE_D) == KEY_REPEAT) moveDir += 1;
 
 	jumpRequested = (Engine::GetInstance().input->GetKey(SDL_SCANCODE_SPACE) == KEY_DOWN);
+	// Shift = dash; con S pulsada, dash hacia abajo; si no, dash lateral
+	dashRequested = (Engine::GetInstance().input->GetKey(SDL_SCANCODE_LSHIFT) == KEY_DOWN);
+	downDashRequested = (Engine::GetInstance().input->GetKey(SDL_SCANCODE_S) == KEY_DOWN);
+
+	// Flechas: disparo hacia arriba, izquierda o derecha (hacia abajo se ataca con el dash)
+	shootX = 0;
+	shootY = 0;
+	if (Engine::GetInstance().input->GetKey(SDL_SCANCODE_UP) == KEY_DOWN)         shootY = -1;
+	else if (Engine::GetInstance().input->GetKey(SDL_SCANCODE_LEFT) == KEY_DOWN)  shootX = -1;
+	else if (Engine::GetInstance().input->GetKey(SDL_SCANCODE_RIGHT) == KEY_DOWN) shootX = 1;
 }
 
 // Velocidad horizontal segï¿½n la direcciï¿½n pedida
@@ -275,6 +301,8 @@ void Player::Jump()
 
 void Player::LimitFallSpeed()
 {
+	if (isDownDashing) return;   // el dash hacia abajo puede superar la velocidad máxima de caída
+
 	if (maxFallSpeed <= 0.0f) return;
 
 	if (velocity.y > maxFallSpeed)
@@ -284,8 +312,78 @@ void Player::LimitFallSpeed()
 void Player::ApplyGravity()
 {
 	// Subiendo (velocity.y negativa): gravedad de subida; cayendo o en el suelo: gravedad de caída
-	float scale = (velocity.y < 0.0f) ? riseGravityScale : gravityScale;
+	float scale = (isDashing || isDownDashing) ? 0.0f : ((velocity.y < 0.0f) ? riseGravityScale : gravityScale);
 	b2Body_SetGravityScale(pbody->body, scale);
+}
+
+void Player::Dash(float dt)
+{
+	// Empezar un dash: en el suelo siempre; en el aire, solo si aún no se ha gastado
+	if (dashRequested && !isDashing && !isDownDashing && (isGrounded || airDashAvailable))
+	{
+		isDashing = true;
+		dashTimer = dashDuration;
+		dashDir = isReversed ? -1 : 1;              // hacia donde mira el player
+		if (!isGrounded) airDashAvailable = false;  // gastado hasta tocar suelo
+	}
+
+	if (!isDashing) return;
+
+	// Durante el dash: velocidad horizontal fija y sin caer
+	velocity.x = dashDir * dashSpeed;
+	velocity.y = 0.0f;
+
+	// Descontar el tiempo; dt va en segundos, así que dura lo mismo a cualquier FPS
+	dashTimer -= dt;
+	if (dashTimer <= 0.0f) isDashing = false;
+}
+
+void Player::DownDash(float dt)
+{
+	// La recarga se descuenta siempre, haya dash o no
+	if (downDashCooldownTimer > 0.0f) downDashCooldownTimer -= dt;
+
+	// Empezar: solo en el aire y con la recarga terminada (también en pleno dash lateral)
+	if (downDashRequested && !isGrounded && !isDownDashing && downDashCooldownTimer <= 0.0f)
+	{
+		isDashing = false;   // si venía de un dash lateral, se corta y pasa al de abajo
+		isDownDashing = true;
+		downDashTimer = downDashDuration;
+		downDashCooldownTimer = downDashCooldown;
+	}
+
+	if (!isDownDashing) return;
+
+	// Durante el dash: recto hacia abajo y muy rápido
+	velocity.x = 0.0f;
+	velocity.y = downDashSpeed;
+
+	// Termina al acabarse el tiempo o al tocar suelo
+	downDashTimer -= dt;
+	if (downDashTimer <= 0.0f || isGrounded) isDownDashing = false;
+}
+
+void Player::Shoot()
+{
+	if ((shootX == 0 && shootY == 0) || ammo <= 0) return;
+
+	auto bullet = std::dynamic_pointer_cast<Projectile>(
+		Engine::GetInstance().entityManager->CreateEntity(EntityType::PROJECTILE));
+	bullet->SetParameters(parameters.child("shoot"));
+	bullet->position = position;
+	bullet->direction = Vector2D((float)shootX, (float)shootY);
+
+	// Al disparar hacia un lado, el player se gira hacia ese lado
+	if (shootX < 0) isReversed = true;
+	else if (shootX > 0) isReversed = false;
+
+	ammo--;
+	LOG("Shoot: ammo %d/%d", ammo, maxAmmo);
+}
+
+void Player::RefillAmmo()
+{
+	ammo = maxAmmo;   // se llamará al matar un enemigo
 }
 
 void Player::UpdateAnimation() {
@@ -319,12 +417,21 @@ void Player::Respawn() {
 	isReversed = false;
 	jumpsLeft = 0;
 	anims.SetCurrent("idle");
+	isDashing = false;
+	airDashAvailable = true;
+	isDownDashing = false;
+	downDashCooldownTimer = 0.0f;
+	RefillAmmo();
 }
 
 // F10: activa / desactiva el god mode
 void Player::ToggleGodMode()
 {
 	godMode = !godMode;
+	isDashing = false;
+	airDashAvailable = true;
+	isDownDashing = false;
+	downDashCooldownTimer = 0.0f;
 
 	// Sin gravedad en god mode; gravedad normal al salir
 	b2Body_SetGravityScale(pbody->body, godMode ? 0.0f : gravityScale);
