@@ -18,15 +18,17 @@
     <fullscreen_window value="false"/>
   </window>
 
+	<map>
+		<damageMargin value="2"/>
+	</map>
+		
 	<scene>
 		<map path="Assets/Maps/" name="Level1.tmx"/>
-		<camera deadZoneY="100" hiddenBottom="32" lookDown="150"/>
+		<camera deadZoneY="100" hiddenBottom="32" lookDown="120"/>
 		<help path="Assets/Textures/help.png"/>
 		<music path="Assets/Audio/Music/dungeon.wav"/>
 	</scene>
 
-	<!-- L10: TODO 4: Add a <player> section: texture path, animations tsx
-       path, movement speed, frame width/height -->
 	<entitymanager>
 		<player>
 			<texture path="Assets/Textures/player_sprites.png"/>
