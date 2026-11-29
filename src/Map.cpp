@@ -97,6 +97,7 @@ bool Map::Unload()
 	tileTypes.clear();
 	tileColliderShapes.clear();
 	playerSpawn = Vector2D(0.0f, 0.0f);
+	checkpoints.clear();
 	mapLoaded = false;
 
 	return true;
@@ -200,7 +201,7 @@ bool Map::Load(std::string path, std::string fileName)
 			mapData.layers.push_back(layer);
 		}
 
-		// Leer el punto de spawn del player (capa de objetos "Spawn", objeto "player")
+		// Leer las capas de objetos: el spawn del player ("Spawn") y los checkpoints ("Checkpoints")
 		for (pugi::xml_node objGroup = mapNode.child("objectgroup"); objGroup; objGroup = objGroup.next_sibling("objectgroup"))
 		{
 			if (std::string(objGroup.attribute("name").as_string()) == "Spawn")
@@ -214,6 +215,15 @@ bool Map::Load(std::string path, std::string fileName)
 						LOG("Player spawn: %.0f, %.0f", playerSpawn.getX(), playerSpawn.getY());
 					}
 				}
+			}
+			// Puntos de la capa de objetos "Checkpoints"
+			else if (std::string(objGroup.attribute("name").as_string()) == "Checkpoints")
+			{
+				for (pugi::xml_node obj = objGroup.child("object"); obj; obj = obj.next_sibling("object"))
+				{
+					checkpoints.push_back(Vector2D(obj.attribute("x").as_float(), obj.attribute("y").as_float()));
+				}
+				LOG("Checkpoints: %d", (int)checkpoints.size());
 			}
 		}
 
@@ -298,8 +308,6 @@ bool Map::Load(std::string path, std::string fileName)
 			}
 		}
 		
-
-
 		// L06: TODO 5: LOG all the data loaded, iterating all tilesets
 		if (ret == true)
 		{
@@ -382,5 +390,10 @@ Vector2D Map::GetMapSizeInPixels() {
 Vector2D Map::GetPlayerSpawn() const
 {
 	return playerSpawn;
+}
+
+const std::vector<Vector2D>& Map::GetCheckpoints() const
+{
+	return checkpoints;
 }
 

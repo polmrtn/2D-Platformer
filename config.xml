@@ -39,7 +39,8 @@
 			<frame width="16" height="16"/>
 			<audiofx path="Assets/Audio/Fx/coin.wav"/>
 			<sounds jump="Assets/Audio/Fx/jump.wav" death="Assets/Audio/Fx/death.wav" doubleJump="Assets/Audio/Fx/doublejump.wav"/>
-		</player>		
+		</player>
+		<checkpoint texture="Assets/Textures/checkpoint.png" tsx="Assets/Textures/checkpoint.tsx" size="16"/>
 	</entitymanager>
 
 </config>

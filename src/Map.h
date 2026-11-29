@@ -143,6 +143,8 @@ public:
 	// Posición del punto "player" de la capa de objetos "Spawn" del mapa
 	Vector2D GetPlayerSpawn() const;
 
+	const std::vector<Vector2D>& GetCheckpoints() const;
+
 public:
 	std::string mapFileName;
 	std::string mapPath;
@@ -161,6 +163,8 @@ private:
 
 	// Posición de spawn del player leída del mapa
 	Vector2D playerSpawn;
+
+	std::vector<Vector2D> checkpoints;   // posiciones de la capa de objetos "Checkpoints"
 
 	// Cuerpos de física creados para este mapa, para poder borrarlos al descargarlo
 	std::vector<PhysBody*> colliders;

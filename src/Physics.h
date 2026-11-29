@@ -32,6 +32,7 @@ enum class ColliderType {
 	VOID,
 	ENEMY,
 	PROJECTILE,
+	CHECKPOINT,
 	UNKNOWN
 	// ..
 };

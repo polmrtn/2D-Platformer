@@ -433,7 +433,8 @@ void Player::Respawn() {
 	// Cortar el sonido de muerte al reaparecer
 	Engine::GetInstance().audio->StopFx();
 
-	Vector2D spawn = Engine::GetInstance().map->GetPlayerSpawn();
+	// Reaparecer en el último checkpoint; si aún no se ha activado ninguno, en el spawn del mapa
+	Vector2D spawn = hasCheckpoint ? checkpointPos : Engine::GetInstance().map->GetPlayerSpawn();
 	pbody->SetPosition((int)spawn.getX(), (int)spawn.getY() - texH / 2);
 	Engine::GetInstance().physics->SetLinearVelocity(pbody, 0, 0);
 	b2Body_SetAwake(pbody->body, true);
@@ -445,6 +446,12 @@ void Player::Respawn() {
 	isDownDashing = false;
 	downDashCooldownTimer = 0.0f;
 	RefillAmmo();
+}
+
+void Player::SetCheckpoint(const Vector2D& pos)
+{
+	checkpointPos = pos;
+	hasCheckpoint = true;
 }
 
 // F10: activa / desactiva el god mode

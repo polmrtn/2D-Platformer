@@ -54,6 +54,14 @@ bool Scene::Start()
 	Vector2D spawn = Engine::GetInstance().map->GetPlayerSpawn();
 	player->pbody->SetPosition((int)spawn.getX(), (int)spawn.getY() - player->texH / 2);
 
+	// Crear un checkpoint por cada punto de la capa "Checkpoints" del mapa
+	for (const Vector2D& pos : Engine::GetInstance().map->GetCheckpoints())
+	{
+		auto checkpoint = Engine::GetInstance().entityManager->CreateEntity(EntityType::CHECKPOINT);
+		checkpoint->SetParameters(Engine::GetInstance().entityManager->configParameters.child("checkpoint"));
+		checkpoint->position = pos;
+	}
+
 	// Imagen del menú de ayuda (H), ruta desde config.xml
 	helpTexture = Engine::GetInstance().textures->Load(configParameters.child("help").attribute("path").as_string());
 

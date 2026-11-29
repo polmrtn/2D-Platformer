@@ -55,6 +55,9 @@ public:
 
 	void GodModeMove();
 
+	// Lo llama un checkpoint al activarse: a partir de ahora, reaparecer ahí
+	void SetCheckpoint(const Vector2D& pos);
+
 	// L08: TODO 6: Define OnCollision function for the player.
 	void OnCollision(PhysBody* physA, PhysBody* physB);
 	void OnSensorBegin(b2ShapeId sensor, PhysBody* other) override;
@@ -92,6 +95,8 @@ private:
 	int deathFxId = 0;
 	bool isReversed = false;
 	bool isDead = false;
+	Vector2D checkpointPos;        // último checkpoint activado
+	bool hasCheckpoint = false;    // false hasta activar el primero: se reaparece en el spawn
 	// L10: TODO 5: Player's animation clips, loaded from a TSX in Start()
 	AnimationSet anims;
 

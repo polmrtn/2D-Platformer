@@ -6,6 +6,7 @@
 #include "Scene.h"
 #include "Log.h"
 #include "Projectile.h"
+#include "Checkpoint.h"
 
 EntityManager::EntityManager() : Module()
 {
@@ -60,6 +61,9 @@ std::shared_ptr<Entity> EntityManager::CreateEntity(EntityType type)
 		break;
 	case EntityType::ITEM:
 		entity = std::make_shared<Item>();
+		break;
+	case EntityType::CHECKPOINT:
+		entity = std::make_shared<Checkpoint>();
 		break;
 	case EntityType::PROJECTILE:
 		entity = std::make_shared<Projectile>();
