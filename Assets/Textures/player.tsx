@@ -31,6 +31,9 @@
   </animation>
  </tile>
  <tile id="12">
+  <properties>
+   <property name="name" value="shoot"/>
+  </properties>
   <animation>
    <frame tileid="12" duration="150"/>
    <frame tileid="13" duration="150"/>
@@ -43,15 +46,28 @@
   </animation>
  </tile>
  <tile id="20">
+  <properties>
+   <property name="name" value="dash"/>
+  </properties>
   <animation>
-   <frame tileid="20" duration="150"/>
-   <frame tileid="21" duration="150"/>
+   <frame tileid="20" duration="80"/>
+   <frame tileid="21" duration="80"/>
   </animation>
  </tile>
  <tile id="24">
+  <properties>
+   <property name="name" value="downDash"/>
+  </properties>
   <animation>
-   <frame tileid="24" duration="150"/>
-   <frame tileid="25" duration="150"/>
+   <frame tileid="24" duration="100"/>
+  </animation>
+ </tile>
+ <tile id="25">
+  <properties>
+   <property name="name" value="downDashLand"/>
+  </properties>
+  <animation>
+   <frame tileid="25" duration="100"/>
   </animation>
  </tile>
  <tile id="28">

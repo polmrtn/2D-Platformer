@@ -103,6 +103,8 @@ private:
 	int ammo = 0;        // balas que quedan
 	int shootX = 0;   // -1 izquierda, 1 derecha, 0 nada
 	int shootY = 0;   // -1 arriba, 0 nada
+	float shootAnimTime = 0.0f;    // cuánto dura la pose de disparo (config)
+	float shootAnimTimer = 0.0f;   // tiempo que le queda a la pose actual
 
 	// Dash lateral
 	float dashSpeed = 0.0f;         // velocidad durante el dash (config)
@@ -121,4 +123,7 @@ private:
 	float downDashCooldownTimer = 0.0f;  // tiempo que falta para poder usarlo otra vez
 	bool isDownDashing = false;
 	bool downDashRequested = false;
+	bool downDashFalling = false;   // sigue cayendo tras un dash hacia abajo, hasta tocar suelo
+	float landTime = 0.0f;          // cuánto dura el sprite de aterrizaje (config)
+	float landTimer = 0.0f;         // tiempo que le queda al sprite de aterrizaje
 };

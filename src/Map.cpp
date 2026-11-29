@@ -6,6 +6,7 @@
 #include "Physics.h"
 
 #include <iterator>
+#include <algorithm>
 
 Map::Map() : Module(), mapLoaded(false)
 {
@@ -216,6 +217,9 @@ bool Map::Load(std::string path, std::string fileName)
 			}
 		}
 
+		// Tolerancia de los colliders de daño, en píxeles por lado (config)
+		int damageMargin = configParameters.child("damageMargin").attribute("value").as_int(0);
+
 		// L09: TODO 8: Create colliders from map metadata
 		// Replace L08 TODO 3 with a loop that builds one
 		// rectangle collider per collider tile, for any layer whose "Collision"
@@ -277,6 +281,13 @@ bool Map::Load(std::string path, std::string fileName)
 							centerX = tileX + w / 2;
 							i += run - 1; // saltar los tiles que ya forman parte de este rectángulo
 
+						}
+
+						// Los colliders de daño son un poco más pequeños que su dibujo: solo matan si de verdad tocas el pincho
+						if (ctype == ColliderType::DAMAGE)
+						{
+							w = std::max(1, w - 2 * damageMargin);
+							h = std::max(1, h - 2 * damageMargin);
 						}
 
 						PhysBody* body = Engine::GetInstance().physics->CreateRectangle(centerX, centerY, w, h, bodyType::STATIC);
