@@ -16,7 +16,7 @@ Checkpoint::~Checkpoint() {}
 bool Checkpoint::Start()
 {
     // Ajustar la base a la línea de tiles más cercana, por si el punto de Tiled no está exacto
-    //position.setY(std::round(position.getY() / 16.0f) * 16.0f);
+    position.setY(std::round(position.getY() / 16.0f) * 16.0f);
 
     // Sprite y animaciones del nodo <checkpoint> del config
     size = parameters.attribute("size").as_int(size);

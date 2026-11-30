@@ -41,6 +41,18 @@
 			<sounds jump="Assets/Audio/Fx/jump.wav" death="Assets/Audio/Fx/death.wav" doubleJump="Assets/Audio/Fx/doublejump.wav"/>
 		</player>
 		<checkpoint texture="Assets/Textures/checkpoint.png" tsx="Assets/Textures/checkpoint.tsx" size="16"/>
+		<bat>
+			<texture path="Assets/Textures/bat.png"/>
+			<animations tsx="Assets/Textures/bat.tsx"/>
+			<frame width="16" height="16"/>
+			<movement speed="1.5" perception="7" patrolRange="3" repathTime="0.25"/>
+		</bat>
+		<skeleton>
+			<texture path="Assets/Textures/skeleton.png"/>
+			<animations tsx="Assets/Textures/skeleton.tsx"/>
+			<frame width="16" height="16"/>
+			<movement speed="1.2" perception="6" patrolRange="3" repathTime="0.25"/>
+		</skeleton>
 	</entitymanager>
 
 </config>

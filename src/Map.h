@@ -100,6 +100,14 @@ struct ColliderShape
 	std::string side;      // "bottom", "top", "left" o "right"
 };
 
+// Un enemigo colocado en la capa de objetos "Enemies" de Tiled
+struct EnemySpawn
+{
+	int id = 0;              // id del objeto en Tiled
+	std::string type;        // "bat" o "skeleton"
+	Vector2D position;
+};
+
 class Map : public Module
 {
 public:
@@ -143,7 +151,15 @@ public:
 	// Posición del punto "player" de la capa de objetos "Spawn" del mapa
 	Vector2D GetPlayerSpawn() const;
 
+	// L11: ayudas para el pathfinding
+	Vector2D WorldToMap(int x, int y) const;       // píxeles -> casilla
+	Vector2D GetMapSizeInTiles() const;
+	int GetTileWidth() const;
+	int GetTileHeight() const;
+	const MapLayer* GetNavigationLayer() const;    // la capa con Navigation = true
+
 	const std::vector<Vector2D>& GetCheckpoints() const;
+	const std::vector<EnemySpawn>& GetEnemySpawns() const;
 
 public:
 	std::string mapFileName;
@@ -165,6 +181,7 @@ private:
 	Vector2D playerSpawn;
 
 	std::vector<Vector2D> checkpoints;   // posiciones de la capa de objetos "Checkpoints"
+	std::vector<EnemySpawn> enemySpawns;
 
 	// Cuerpos de física creados para este mapa, para poder borrarlos al descargarlo
 	std::vector<PhysBody*> colliders;

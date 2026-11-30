@@ -15,6 +15,8 @@ enum class EntityType
 	ITEM,
 	PROJECTILE,
 	CHECKPOINT,
+	BAT,
+	SKELETON,
 	UNKNOWN
 };
 

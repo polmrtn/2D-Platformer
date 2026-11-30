@@ -7,6 +7,7 @@
 
 #include <iterator>
 #include <algorithm>
+#include <cmath>
 
 Map::Map() : Module(), mapLoaded(false)
 {
@@ -99,6 +100,7 @@ bool Map::Unload()
 	playerSpawn = Vector2D(0.0f, 0.0f);
 	checkpoints.clear();
 	mapLoaded = false;
+	enemySpawns.clear();
 
 	return true;
 }
@@ -224,6 +226,22 @@ bool Map::Load(std::string path, std::string fileName)
 					checkpoints.push_back(Vector2D(obj.attribute("x").as_float(), obj.attribute("y").as_float()));
 				}
 				LOG("Checkpoints: %d", (int)checkpoints.size());
+			}
+
+			// Enemigos de la capa de objetos "Enemies": el tipo está en la Clase del objeto en Tiled
+			else if (std::string(objGroup.attribute("name").as_string()) == "Enemies")
+			{
+				for (pugi::xml_node obj = objGroup.child("object"); obj; obj = obj.next_sibling("object"))
+				{
+					EnemySpawn spawn;
+					spawn.id = obj.attribute("id").as_int();
+					// Tiled guarda la Clase como "type" o como "class" según la versión
+					spawn.type = obj.attribute("type").as_string();
+					if (spawn.type.empty()) spawn.type = obj.attribute("class").as_string();
+					spawn.position = Vector2D(obj.attribute("x").as_float(), obj.attribute("y").as_float());
+					enemySpawns.push_back(spawn);
+				}
+				LOG("Enemies: %d", (int)enemySpawns.size());
 			}
 		}
 
@@ -397,3 +415,40 @@ const std::vector<Vector2D>& Map::GetCheckpoints() const
 	return checkpoints;
 }
 
+// L11: de píxeles del mundo a casilla del mapa (lo contrario de MapToWorld)
+Vector2D Map::WorldToMap(int x, int y) const
+{
+	return Vector2D((float)std::floor((float)x / mapData.tileWidth),
+		(float)std::floor((float)y / mapData.tileHeight));
+}
+
+Vector2D Map::GetMapSizeInTiles() const
+{
+	return Vector2D((float)mapData.width, (float)mapData.height);
+}
+
+int Map::GetTileWidth() const
+{
+	return mapData.tileWidth;
+}
+
+int Map::GetTileHeight() const
+{
+	return mapData.tileHeight;
+}
+
+// L11: la capa de patrones que tiene la propiedad Navigation = true
+const MapLayer* Map::GetNavigationLayer() const
+{
+	for (const auto& layer : mapData.layers)
+	{
+		const Properties::Property* nav = layer.properties.GetProperty("Navigation");
+		if (nav != nullptr && nav->value) return &layer;
+	}
+	return nullptr;
+}
+
+const std::vector<EnemySpawn>& Map::GetEnemySpawns() const
+{
+	return enemySpawns;
+}
