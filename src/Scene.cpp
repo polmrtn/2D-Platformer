@@ -13,6 +13,7 @@
 #include "Window.h"
 #include <algorithm>
 #include "Textures.h"
+#include "Enemy.h"
 
 Scene::Scene() : Module()
 {
@@ -53,6 +54,31 @@ bool Scene::Start()
 	// El punto marca los pies, así que el centro del cuerpo va medio sprite más arriba.
 	Vector2D spawn = Engine::GetInstance().map->GetPlayerSpawn();
 	player->pbody->SetPosition((int)spawn.getX(), (int)spawn.getY() - player->texH / 2);
+
+	// Crear un checkpoint por cada punto de la capa "Checkpoints" del mapa
+	for (const Vector2D& pos : Engine::GetInstance().map->GetCheckpoints())
+	{
+		auto checkpoint = Engine::GetInstance().entityManager->CreateEntity(EntityType::CHECKPOINT);
+		checkpoint->SetParameters(Engine::GetInstance().entityManager->configParameters.child("checkpoint"));
+		checkpoint->position = pos;
+	}
+	// Crear los enemigos de la capa "Enemies" del mapa, con la sección del config de su tipo
+	for (const EnemySpawn& spawn : Engine::GetInstance().map->GetEnemySpawns())
+	{
+		EntityType type;
+		if (spawn.type == "bat") type = EntityType::BAT;
+		else if (spawn.type == "skeleton") type = EntityType::SKELETON;
+		else
+		{
+			LOG("Unknown enemy type '%s' (id %d)", spawn.type.c_str(), spawn.id);
+			continue;
+		}
+
+		auto enemy = std::dynamic_pointer_cast<Enemy>(Engine::GetInstance().entityManager->CreateEntity(type));
+		enemy->SetParameters(Engine::GetInstance().entityManager->configParameters.child(spawn.type.c_str()));
+		enemy->position = spawn.position;
+		enemy->mapId = spawn.id;
+	}
 
 	// Imagen del menú de ayuda (H), ruta desde config.xml
 	helpTexture = Engine::GetInstance().textures->Load(configParameters.child("help").attribute("path").as_string());
@@ -143,4 +169,24 @@ void Scene::UpdateCamera()
 
 	Engine::GetInstance().render->camera.x = std::clamp(camX, minX, 0.0f);
 	Engine::GetInstance().render->camera.y = std::clamp(camY, minY, 0.0f);
+}
+
+Vector2D Scene::GetPlayerPosition() const
+{
+	return player->position;
+}
+
+void Scene::ResetEnemies()
+{
+	for (const auto& entity : Engine::GetInstance().entityManager->entities)
+	{
+		// dynamic_pointer_cast devuelve nullptr si la entidad no es un enemigo (el player, un checkpoint…)
+		auto enemy = std::dynamic_pointer_cast<Enemy>(entity);
+		if (enemy != nullptr) enemy->ResetToSpawn();
+	}
+}
+
+void Scene::OnEnemyKilled()
+{
+	player->RefillAmmo();
 }

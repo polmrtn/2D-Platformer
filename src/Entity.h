@@ -14,6 +14,9 @@ enum class EntityType
 	PLAYER,
 	ITEM,
 	PROJECTILE,
+	CHECKPOINT,
+	BAT,
+	SKELETON,
 	UNKNOWN
 };
 

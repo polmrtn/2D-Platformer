@@ -32,6 +32,7 @@ enum class ColliderType {
 	VOID,
 	ENEMY,
 	PROJECTILE,
+	CHECKPOINT,
 	UNKNOWN
 	// ..
 };
@@ -69,6 +70,9 @@ public:
 	bool PreUpdate();
 	bool PostUpdate();
 	bool CleanUp();
+
+	// Modo debug (F9): también lo usan los enemigos para dibujar su camino
+	bool IsDebug() const { return debug; }
 
 	// Create basic physics objects
 	PhysBody* CreateRectangle(int x, int y, int width, int height, bodyType type);

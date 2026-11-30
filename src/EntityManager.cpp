@@ -6,6 +6,9 @@
 #include "Scene.h"
 #include "Log.h"
 #include "Projectile.h"
+#include "Checkpoint.h"
+#include "Bat.h"
+#include "Skeleton.h"
 
 EntityManager::EntityManager() : Module()
 {
@@ -61,8 +64,17 @@ std::shared_ptr<Entity> EntityManager::CreateEntity(EntityType type)
 	case EntityType::ITEM:
 		entity = std::make_shared<Item>();
 		break;
+	case EntityType::CHECKPOINT:
+		entity = std::make_shared<Checkpoint>();
+		break;
 	case EntityType::PROJECTILE:
 		entity = std::make_shared<Projectile>();
+		break;
+	case EntityType::BAT:
+		entity = std::make_shared<Bat>();
+		break;
+	case EntityType::SKELETON:
+		entity = std::make_shared<Skeleton>();
 		break;
 	default:
 		LOG("Error in EntityManager::CreateEntity: Unknown entity type");

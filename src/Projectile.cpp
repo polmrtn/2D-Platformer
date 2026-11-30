@@ -4,6 +4,7 @@
 #include "Physics.h"
 #include "Log.h"
 #include "Textures.h"
+#include "Enemy.h"
 
 Projectile::Projectile() : Entity(EntityType::PROJECTILE)
 {
@@ -87,9 +88,13 @@ void Projectile::OnSensorBegin(b2ShapeId sensor, PhysBody* other)
         break;
 
     case ColliderType::ENEMY:
-        // Cuando estén los enemigos: matarlo aquí y recargar la munición del player
+    {
+        // other->listener es la entidad dueña del cuerpo tocado: el enemigo
+        Enemy* enemy = dynamic_cast<Enemy*>(other->listener);
+        if (enemy != nullptr) enemy->Kill();
         Destroy();
         break;
+    }
 
     default:
         break;       // el player, el vacío y lo demás no le afectan

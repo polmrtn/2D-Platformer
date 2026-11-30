@@ -34,6 +34,17 @@ public:
 	// Called before quitting
 	bool CleanUp();
 
+	// Todos los enemigos vivos vuelven a su posición inicial
+	void ResetEnemies();
+
+	// Lo llama un enemigo al morir: recargar munición (y más adelante, el sonido)
+	void OnEnemyKilled();
+
+	// Lo usan los enemigos para saber dónde está el player
+	Vector2D GetPlayerPosition() const;
+
+
+
 private:
 
 	void UpdateCamera();

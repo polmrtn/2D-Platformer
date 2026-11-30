@@ -9,6 +9,8 @@
 #include "Map.h"
 #include "EntityManager.h"
 #include "Projectile.h"
+#include "Scene.h"
+#include "Enemy.h"
 
 Player::Player() : Entity(EntityType::PLAYER)
 {
@@ -206,6 +208,28 @@ void Player::OnCollision(PhysBody* physA, PhysBody* physB)
 
 		break;
 
+	case ColliderType::ENEMY:
+		if (godMode || isDead) break;
+
+		// Bajando en picado (dash hacia abajo): el enemigo muere y el player rebota hacia arriba
+		if (isDownDashing || downDashFalling)
+		{
+			Enemy* enemy = dynamic_cast<Enemy*>(physB->listener);
+			if (enemy != nullptr) enemy->Kill();
+
+			isDownDashing = false;
+			downDashFalling = false;
+			airDashAvailable = true;   // recupera el dash lateral, para poder encadenar
+			Engine::GetInstance().physics->SetLinearVelocity(pbody, 0.0f, -jumpSpeed);
+			b2Body_SetAwake(pbody->body, true);
+		}
+		// Cualquier otro contacto con un enemigo mata al player
+		else
+		{
+			isDead = true;
+			Engine::GetInstance().audio->PlayFx(deathFxId);
+		}
+		break;
 	case ColliderType::VOID:
 	case ColliderType::DAMAGE:
 		LOG("Collision DAMAGE/VOID");
@@ -297,11 +321,12 @@ void Player::Jump()
 		isGrounded = false;
 		jumpsLeft = maxJumps - 1;
 		Engine::GetInstance().audio->PlayFx(jumpFxId);
-
+		downDashFalling = false;
 	}
 	else if(jumpsLeft > 0){
 		velocity.y = -doubleJumpSpeed;
 		jumpsLeft--;
+		downDashFalling = false;
 		Engine::GetInstance().audio->PlayFx(doubleJumpFxId);
 	}
 }
@@ -329,6 +354,7 @@ void Player::Dash(float dt)
 	if (dashRequested && !isDashing && !isDownDashing && (isGrounded || airDashAvailable))
 	{
 		isDashing = true;
+		downDashFalling = false;
 		dashTimer = dashDuration;
 		dashDir = isReversed ? -1 : 1;              // hacia donde mira el player
 		if (!isGrounded) airDashAvailable = false;  // gastado hasta tocar suelo
@@ -433,7 +459,8 @@ void Player::Respawn() {
 	// Cortar el sonido de muerte al reaparecer
 	Engine::GetInstance().audio->StopFx();
 
-	Vector2D spawn = Engine::GetInstance().map->GetPlayerSpawn();
+	// Reaparecer en el último checkpoint; si aún no se ha activado ninguno, en el spawn del mapa
+	Vector2D spawn = hasCheckpoint ? checkpointPos : Engine::GetInstance().map->GetPlayerSpawn();
 	pbody->SetPosition((int)spawn.getX(), (int)spawn.getY() - texH / 2);
 	Engine::GetInstance().physics->SetLinearVelocity(pbody, 0, 0);
 	b2Body_SetAwake(pbody->body, true);
@@ -443,8 +470,17 @@ void Player::Respawn() {
 	isDashing = false;
 	airDashAvailable = true;
 	isDownDashing = false;
+	landTimer = 0.0f;
 	downDashCooldownTimer = 0.0f;
 	RefillAmmo();
+	// Los enemigos vivos vuelven a su sitio
+	Engine::GetInstance().scene->ResetEnemies();
+}
+
+void Player::SetCheckpoint(const Vector2D& pos)
+{
+	checkpointPos = pos;
+	hasCheckpoint = true;
 }
 
 // F10: activa / desactiva el god mode
@@ -454,6 +490,7 @@ void Player::ToggleGodMode()
 	isDashing = false;
 	airDashAvailable = true;
 	isDownDashing = false;
+	landTimer = 0.0f;
 	downDashCooldownTimer = 0.0f;
 
 	// Sin gravedad en god mode; gravedad normal al salir

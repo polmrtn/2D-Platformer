@@ -52,3 +52,29 @@ std::ostream& operator<<(std::ostream& os, const Vector2D& vec) {
     os << "(" << vec.x << ", " << vec.y << ")";
     return os;
 }
+
+bool Vector2D::operator==(const Vector2D& other) const {
+    return x == other.x && y == other.y;
+}
+
+// L12: ordering used to break ties between tiles with the same cost
+bool Vector2D::operator<(const Vector2D& other) const {
+    return x < other.x || (x == other.x && y < other.y);
+}
+
+bool Vector2D::operator>(const Vector2D& other) const {
+    return other < *this;
+}
+
+// L13: TODO 1: Implement functions to calculate distance between two vectors
+float Vector2D::distanceManhattan(const Vector2D& other) const {
+    return std::abs(x - other.x) + std::abs(y - other.y);
+}
+
+float Vector2D::distanceEuclidean(const Vector2D& other) const {
+    return (float) std::sqrt(std::pow(x - other.x, 2) + std::pow(y - other.y, 2));
+}
+
+float Vector2D::distanceSquared(const Vector2D& other) const {
+    return (float) (std::pow(x - other.x, 2) + std::pow(y - other.y, 2));
+}
