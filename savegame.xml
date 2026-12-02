@@ -1,0 +1,13 @@
+<?xml version="1.0"?>
+<savegame>
+	<player x="126" y="888" ammo="4" hasCheckpoint="true" checkpointX="113.220001" checkpointY="896" />
+	<checkpoints>
+		<checkpoint x="113.220001" y="896" activated="true" />
+		<checkpoint x="448.666992" y="1952" activated="false" />
+	</checkpoints>
+	<enemies>
+		<enemy id="8" x="302" y="264" dead="true" />
+		<enemy id="9" x="295" y="392" dead="false" />
+		<enemy id="12" x="297" y="312" dead="true" />
+	</enemies>
+</savegame>

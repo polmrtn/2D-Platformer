@@ -157,7 +157,7 @@ Vector2D Enemy::TileCenter(const Vector2D& tile) const
 	return Vector2D(world.getX() + map->GetTileWidth() / 2.0f, world.getY() + map->GetTileHeight() / 2.0f);
 }
 
-void Enemy::Kill()
+void Enemy::Kill(bool notifyScene)
 {
 	if (state == EnemyState::DEAD) return;
 
@@ -172,34 +172,56 @@ void Enemy::Kill()
 		Engine::GetInstance().physics->DeletePhysBody(pbody);
 		pbody = nullptr;
 	}
+
 	// Avisar a la escena: así la bala y el dash recargan la munición por el mismo sitio
-	Engine::GetInstance().scene->OnEnemyKilled();
+	if (notifyScene) Engine::GetInstance().scene->OnEnemyKilled();
 
 	LOG("%s %d killed", name.c_str(), mapId);
 }
 
-void Enemy::ResetToSpawn()
+void Enemy::Revive()
 {
-	// Muerto: revivir con un cuerpo nuevo en su punto de Tiled, visible y con su animación de moverse
-	if (state == EnemyState::DEAD)
-	{
-		position = mapPos;
-		CreateBody();
-		pbody->listener = this;
-		pbody->ctype = ColliderType::ENEMY;
-		renderable = true;
-		anims.SetCurrent(moveAnim);
-	}
+	position = mapPos;
+	CreateBody();
+	pbody->listener = this;
+	pbody->ctype = ColliderType::ENEMY;
+	renderable = true;
+	state = EnemyState::PATROL;
+	anims.SetCurrent(moveAnim);
+}
 
-	pbody->SetPosition((int)homePos.getX(), (int)homePos.getY());
+void Enemy::PlaceAt(const Vector2D& pos)
+{
+	pbody->SetPosition((int)pos.getX(), (int)pos.getY());
 	Engine::GetInstance().physics->SetLinearVelocity(pbody, 0.0f, 0.0f);
-	b2Body_SetAwake(pbody->body, true);
+	b2Body_SetAwake(pbody->body, true);   // como con el player: que Box2D no lo deje "dormido"
 
-	position = homePos;
+	position = pos;
 	spawnPos = homePos;
 	state = EnemyState::PATROL;
 	pathfinding->ClearPath();
 	repathTimer = 0.0f;
+}
+
+void Enemy::ResetToSpawn()
+{
+	if (state == EnemyState::DEAD) Revive();
+	PlaceAt(homePos);
+}
+
+void Enemy::LoadState(bool dead, const Vector2D& pos)
+{
+	// Muerto en la partida guardada: sigue muerto, sin animación (ya estaba muerto) y sin recargar munición
+	if (dead)
+	{
+		Kill(false);
+		renderable = false;
+		return;
+	}
+
+	// Vivo: si ahora está muerto, revivirlo; después, a la posición guardada
+	if (state == EnemyState::DEAD) Revive();
+	PlaceAt(pos);
 }
 
 bool Enemy::Draw()

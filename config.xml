@@ -54,5 +54,5 @@
 			<movement speed="1.2" perception="6" patrolRange="3" repathTime="0.25"/>
 		</skeleton>
 	</entitymanager>
-
+	
 </config>

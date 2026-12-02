@@ -192,9 +192,6 @@ void Player::OnCollision(PhysBody* physA, PhysBody* physB)
 	{ 
 	case ColliderType::PLATFORM:
 		LOG("Collision PLATFORM %d", isGrounded);
-		
-		
-		
 		break;
 	case ColliderType::ITEM:
 		
@@ -205,7 +202,6 @@ void Player::OnCollision(PhysBody* physA, PhysBody* physB)
 		physB->listener->Destroy(); 
 
 		LOG("Collision ITEM");
-
 		break;
 
 	case ColliderType::ENEMY:
@@ -219,7 +215,8 @@ void Player::OnCollision(PhysBody* physA, PhysBody* physB)
 
 			isDownDashing = false;
 			downDashFalling = false;
-			airDashAvailable = true;   // recupera el dash lateral, para poder encadenar
+			downDashCooldownTimer = 0.0f;   // matar recarga el dash hacia abajo: se pueden encadenar enemigos
+			airDashAvailable = true;   // recupera también el dash lateral
 			Engine::GetInstance().physics->SetLinearVelocity(pbody, 0.0f, -jumpSpeed);
 			b2Body_SetAwake(pbody->body, true);
 		}
@@ -481,6 +478,29 @@ void Player::SetCheckpoint(const Vector2D& pos)
 {
 	checkpointPos = pos;
 	hasCheckpoint = true;
+}
+
+void Player::LoadState(const Vector2D& pos, bool savedHasCheckpoint, const Vector2D& savedCheckpoint, int savedAmmo)
+{
+	hasCheckpoint = savedHasCheckpoint;
+	checkpointPos = savedCheckpoint;
+	ammo = savedAmmo;
+
+	// Cortar cualquier acción en marcha (morir, dashes, aterrizaje)
+	isDead = false;
+	isDashing = false;
+	isDownDashing = false;
+	downDashFalling = false;
+	airDashAvailable = true;
+	downDashCooldownTimer = 0.0f;
+	landTimer = 0.0f;
+
+	// Colocar el cuerpo en la posición guardada (es el centro, igual que "position")
+	pbody->SetPosition((int)pos.getX(), (int)pos.getY());
+	Engine::GetInstance().physics->SetLinearVelocity(pbody, 0, 0);
+	b2Body_SetAwake(pbody->body, true);
+	position = pos;
+	anims.SetCurrent("idle");
 }
 
 // F10: activa / desactiva el god mode

@@ -43,7 +43,9 @@ public:
 	// Lo usan los enemigos para saber dónde está el player
 	Vector2D GetPlayerPosition() const;
 
-
+	// F5 / F6 y autoguardado de los checkpoints
+	void SaveGame();
+	void LoadGame();
 
 private:
 

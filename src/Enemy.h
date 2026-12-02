@@ -26,11 +26,15 @@ public:
 	bool Draw() override;
 	bool CleanUp() override;
 
-	// Lo llaman la bala y el dash hacia abajo
-	void Kill();
-	// Al reaparecer el player: volver a la posición inicial del mapa y a patrullar
-	void ResetToSpawn();
+	// Lo llaman la bala y el dash hacia abajo. notifyScene = false al cargar partida (no recarga munición)
+	void Kill(bool notifyScene = true);
 	bool IsDead() const { return state == EnemyState::DEAD; }
+
+	// Al reaparecer el player: volver a la posición inicial del mapa y a patrullar (también los muertos)
+	void ResetToSpawn();
+
+	// Al cargar partida (F6): muerto, o vivo en la posición guardada
+	void LoadState(bool dead, const Vector2D& pos);
 
 	int mapId = 0;   // id del objeto en Tiled: identifica al enemigo al guardar y cargar
 
@@ -50,6 +54,8 @@ protected:
 	void FollowPath(float dt);
 	Vector2D GetMyTile() const;
 	Vector2D TileCenter(const Vector2D& tile) const;
+	void Revive();                          // cuerpo nuevo en su punto de Tiled, visible y patrullando
+	void PlaceAt(const Vector2D& pos);      // colocar el cuerpo en pos, parado y patrullando
 
 	// Valores del config
 	float speed = 1.0f;          // m/s, como el player
@@ -66,8 +72,8 @@ protected:
 	std::unique_ptr<Pathfinding> pathfinding;
 	EnemyState state = EnemyState::PATROL;
 	Vector2D spawnPos;           // centro de su zona de patrulla
-	Vector2D homePos;   // posición inicial del mapa (spawnPos puede cambiar si no puede volver a su zona)
-	Vector2D mapPos;    // el punto tal cual viene de Tiled (para volver a crear el cuerpo al revivir)
+	Vector2D homePos;            // posición inicial del mapa (spawnPos puede cambiar si no puede volver a su zona)
+	Vector2D mapPos;             // el punto tal cual viene de Tiled (para volver a crear el cuerpo al revivir)
 	float repathTimer = 0.0f;
 	size_t pathIndex = 1;        // siguiente casilla del camino (la 0 es donde está)
 	bool facingLeft = false;

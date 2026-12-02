@@ -5,6 +5,7 @@
 #include "Physics.h"
 #include "Player.h"
 #include "Log.h"
+#include "Scene.h"
 
 Checkpoint::Checkpoint() : Entity(EntityType::CHECKPOINT)
 {
@@ -75,6 +76,14 @@ void Checkpoint::OnSensorBegin(b2ShapeId sensor, PhysBody* other)
     Player* player = dynamic_cast<Player*>(other->listener);
     if (player != nullptr) player->SetCheckpoint(position);
 
-    // Aquí irán el autoguardado (fase 8) y el sonido (fase 9)
+    // Autoguardado (lo pide el A2). El sonido irá en la fase 9
+    Engine::GetInstance().scene->SaveGame();
     LOG("Checkpoint activated at %.0f, %.0f", position.getX(), position.getY());
+}
+
+// Al cargar partida: encendido o apagado, sin avisar al player (eso ya lo hace la partida guardada)
+void Checkpoint::SetActivated(bool on)
+{
+    activated = on;
+    anims.SetCurrent(on ? "on" : "off");
 }
