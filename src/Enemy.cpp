@@ -92,10 +92,16 @@ void Enemy::UpdateState()
 			repathTimer = 0.0f;   // calcular el camino ya, sin esperar
 		}
 	}
-	else if (state == EnemyState::CHASE)
+	// Para dejar de perseguir hay que alejarse un 25 % más que el radio (histéresis): rondar el borde no lo hace dudar
+	else if (state == EnemyState::CHASE && distance > perception * 1.25f)
 	{
-		state = EnemyState::RETURN;
-		repathTimer = 0.0f;
+		// Sin camino ya estaba patrullando (el player era inalcanzable): sigue patrullando, sin volver
+		if (pathfinding->GetPath().empty()) state = EnemyState::PATROL;
+		else
+		{
+			state = EnemyState::RETURN;
+			repathTimer = 0.0f;
+		}
 	}
 	else if (state == EnemyState::RETURN && (spawnPos - position).magnitude() < 4.0f)
 	{

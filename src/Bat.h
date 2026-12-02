@@ -21,6 +21,7 @@ protected:
 
 private:
 
+	bool CanFly(int dir) const;   // delante (dir = 1 derecha, -1 izquierda) no hay pared
+
 	int patrolDir = 1;   // 1 derecha, -1 izquierda
 };
-

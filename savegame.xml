@@ -1,41 +1,41 @@
 <?xml version="1.0"?>
 <savegame>
-	<player x="111" y="872" ammo="4" hasCheckpoint="true" checkpointX="113.220001" checkpointY="896" />
+	<player x="127" y="888" ammo="2" hasCheckpoint="true" checkpointX="113.220001" checkpointY="896" />
 	<checkpoints>
 		<checkpoint x="113.220001" y="896" activated="true" />
 		<checkpoint x="448.666992" y="1952" activated="false" />
 	</checkpoints>
 	<enemies>
-		<enemy id="8" x="225" y="182" dead="false" />
-		<enemy id="9" x="231" y="376" dead="false" />
-		<enemy id="12" x="343" y="312" dead="false" />
-		<enemy id="14" x="238" y="760" dead="false" />
-		<enemy id="16" x="277" y="408" dead="false" />
-		<enemy id="17" x="105" y="888" dead="false" />
-		<enemy id="18" x="100" y="872" dead="false" />
-		<enemy id="19" x="207" y="1112" dead="false" />
-		<enemy id="20" x="241" y="992" dead="false" />
-		<enemy id="21" x="280" y="1176" dead="false" />
-		<enemy id="22" x="180" y="1234" dead="false" />
-		<enemy id="23" x="255" y="1309" dead="false" />
-		<enemy id="24" x="221" y="1368" dead="false" />
-		<enemy id="25" x="231" y="1368" dead="false" />
-		<enemy id="26" x="285" y="1432" dead="false" />
-		<enemy id="27" x="222" y="1460" dead="false" />
-		<enemy id="28" x="227" y="1513" dead="false" />
-		<enemy id="29" x="205" y="1592" dead="false" />
-		<enemy id="30" x="340" y="1768" dead="false" />
-		<enemy id="31" x="185" y="1665" dead="false" />
-		<enemy id="32" x="273" y="1650" dead="false" />
-		<enemy id="33" x="269" y="1896" dead="false" />
-		<enemy id="34" x="179" y="1799" dead="false" />
-		<enemy id="36" x="245" y="2023" dead="false" />
-		<enemy id="37" x="280" y="2049" dead="false" />
-		<enemy id="38" x="238" y="2299" dead="false" />
-		<enemy id="39" x="362" y="2376" dead="false" />
-		<enemy id="40" x="289" y="2600" dead="false" />
-		<enemy id="41" x="305" y="2426" dead="false" />
-		<enemy id="42" x="225" y="2529" dead="false" />
-		<enemy id="43" x="240" y="2701" dead="false" />
+		<enemy id="8" x="248" y="190" dead="false" />
+		<enemy id="9" x="231" y="378" dead="false" />
+		<enemy id="12" x="328" y="312" dead="false" />
+		<enemy id="14" x="232" y="760" dead="true" />
+		<enemy id="16" x="248" y="408" dead="false" />
+		<enemy id="17" x="198" y="888" dead="false" />
+		<enemy id="18" x="275" y="762" dead="true" />
+		<enemy id="19" x="202" y="1112" dead="false" />
+		<enemy id="20" x="227" y="953" dead="false" />
+		<enemy id="21" x="289" y="1176" dead="false" />
+		<enemy id="22" x="202" y="1224" dead="false" />
+		<enemy id="23" x="260" y="1309" dead="false" />
+		<enemy id="24" x="211" y="1368" dead="false" />
+		<enemy id="25" x="261" y="1368" dead="false" />
+		<enemy id="26" x="296" y="1432" dead="false" />
+		<enemy id="27" x="204" y="1460" dead="false" />
+		<enemy id="28" x="250" y="1513" dead="false" />
+		<enemy id="29" x="222" y="1592" dead="false" />
+		<enemy id="30" x="330" y="1768" dead="false" />
+		<enemy id="31" x="231" y="1665" dead="false" />
+		<enemy id="32" x="212" y="1650" dead="false" />
+		<enemy id="33" x="280" y="1896" dead="false" />
+		<enemy id="34" x="204" y="1799" dead="false" />
+		<enemy id="36" x="199" y="2023" dead="false" />
+		<enemy id="37" x="285" y="2049" dead="false" />
+		<enemy id="38" x="243" y="2299" dead="false" />
+		<enemy id="39" x="371" y="2376" dead="false" />
+		<enemy id="40" x="282" y="2600" dead="false" />
+		<enemy id="41" x="290" y="2426" dead="false" />
+		<enemy id="42" x="300" y="2529" dead="false" />
+		<enemy id="43" x="313" y="2701" dead="false" />
 	</enemies>
 </savegame>
