@@ -50,6 +50,8 @@ bool Scene::Start()
 {
 	// Música del nivel, ruta desde config.xml
 	Engine::GetInstance().audio->PlayMusic(configParameters.child("music").attribute("path").as_string());
+	enemyDeathFxId = Engine::GetInstance().audio->LoadFx(configParameters.child("sounds").attribute("enemyDeath").as_string());
+	checkpointFxId = Engine::GetInstance().audio->LoadFx(configParameters.child("sounds").attribute("checkpoint").as_string());
 
 	// Ruta y nombre del mapa leídos de config.xml (<scene><map .../></scene>)
 	std::string mapPath = configParameters.child("map").attribute("path").as_string();
@@ -88,6 +90,9 @@ bool Scene::Start()
 
 	// Imagen del menú de ayuda (H), ruta desde config.xml
 	helpTexture = Engine::GetInstance().textures->Load(configParameters.child("help").attribute("path").as_string());
+	// Icono del contador de shurikens (HUD)
+	hudShuriken = Engine::GetInstance().textures->Load(configParameters.child("hud").attribute("shuriken").as_string());
+	hudIconSize = configParameters.child("hud").attribute("iconSize").as_int(hudIconSize);
 
 	return true;
 }
@@ -120,6 +125,8 @@ bool Scene::PostUpdate()
 
 	if(Engine::GetInstance().input->GetKey(SDL_SCANCODE_ESCAPE) == KEY_DOWN)
 		ret = false;
+	
+	DrawHUD();
 
 	// Dibujar el menú de ayuda fijo en pantalla (speed 0 = no se mueve con la cámara)
 	if (showHelp && helpTexture != nullptr) {
@@ -138,7 +145,11 @@ bool Scene::CleanUp()
 		Engine::GetInstance().textures->UnLoad(helpTexture);
 		helpTexture = nullptr;
 	}
-
+	if (hudShuriken != nullptr)
+	{
+		Engine::GetInstance().textures->UnLoad(hudShuriken);
+		hudShuriken = nullptr;
+	}
 	return true;
 }
 
@@ -197,6 +208,7 @@ void Scene::ResetEnemies()
 
 void Scene::OnEnemyKilled()
 {
+	Engine::GetInstance().audio->PlayFx(enemyDeathFxId);
 	player->RefillAmmo();
 }
 void Scene::SaveGame()
@@ -288,4 +300,36 @@ void Scene::LoadGame()
 	}
 
 	LOG("Game loaded from %s", SAVE_FILE);
+}
+
+// Contador de shurikens arriba a la derecha: los que quedan, enteros; los gastados, casi transparentes
+void Scene::DrawHUD()
+{
+	if (hudShuriken == nullptr) return;
+
+	int screenW, screenH;
+	Engine::GetInstance().window->GetWindowSize(screenW, screenH);
+	float scale = Engine::GetInstance().window->GetScale();
+
+	int maxAmmo = player->GetMaxAmmo();
+	int ammo = player->GetAmmo();
+	int step = hudIconSize + 2;   // icono + 2 px de separación
+	int margin = 6;
+
+	// Coordenadas de pantalla divididas por la escala: DrawTexture con speed 0 las multiplica por la escala
+	int startX = (int)(screenW / scale) - margin - maxAmmo * step;
+	SDL_Rect frame = { 0, 0, hudIconSize, hudIconSize };   // primer fotograma del shuriken
+
+	for (int i = 0; i < maxAmmo; i++)
+	{
+		SDL_SetTextureAlphaMod(hudShuriken, (i < ammo) ? 255 : 60);
+		Engine::GetInstance().render->DrawTexture(hudShuriken, startX + i * step, margin, &frame, false, 0.0f);
+	}
+	SDL_SetTextureAlphaMod(hudShuriken, 255);
+}
+
+void Scene::OnCheckpointActivated()
+{
+	Engine::GetInstance().audio->PlayFx(checkpointFxId);
+	SaveGame();
 }

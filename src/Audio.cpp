@@ -212,6 +212,9 @@ bool Audio::PlayFx(int id, int repeat) {
         return false;
     }
 
+    // Un solo canal de efectos: el sonido nuevo corta al anterior en vez de esperar en cola
+    SDL_ClearAudioStream(sfx_stream_);
+
     // Queue sound 'repeat+1' times
     for (int i = 0; i <= repeat; ++i) {
         if (!SDL_PutAudioStreamData(sfx_stream_, s.buf, s.len)) {

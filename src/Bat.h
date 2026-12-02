@@ -23,3 +23,4 @@ private:
 
 	int patrolDir = 1;   // 1 derecha, -1 izquierda
 };
+

@@ -76,8 +76,8 @@ void Checkpoint::OnSensorBegin(b2ShapeId sensor, PhysBody* other)
     Player* player = dynamic_cast<Player*>(other->listener);
     if (player != nullptr) player->SetCheckpoint(position);
 
-    // Autoguardado (lo pide el A2). El sonido irá en la fase 9
-    Engine::GetInstance().scene->SaveGame();
+    // Sonido y autoguardado
+    Engine::GetInstance().scene->OnCheckpointActivated();
     LOG("Checkpoint activated at %.0f, %.0f", position.getX(), position.getY());
 }
 

@@ -55,6 +55,7 @@ protected:
 	Vector2D GetMyTile() const;
 	Vector2D TileCenter(const Vector2D& tile) const;
 	void Revive();                          // cuerpo nuevo en su punto de Tiled, visible y patrullando
+	void SetCollisionFilter();   // los enemigos no chocan entre ellos
 	void PlaceAt(const Vector2D& pos);      // colocar el cuerpo en pos, parado y patrullando
 
 	// Valores del config

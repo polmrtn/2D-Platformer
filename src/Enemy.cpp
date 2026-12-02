@@ -35,6 +35,7 @@ bool Enemy::Start()
 	CreateBody();
 	pbody->listener = this;
 	pbody->ctype = ColliderType::ENEMY;
+	SetCollisionFilter();
 
 	int x, y;
 	pbody->GetPosition(x, y);
@@ -66,7 +67,11 @@ bool Enemy::Update(float dt)
 	else
 	{
 		UpdatePath(dt);
-		FollowPath(dt);
+
+		// Persiguiendo pero sin camino posible (por ejemplo, el player está en una plataforma más alta
+		// y el esqueleto no puede subir): sigue patrullando en vez de quedarse quieto
+		if (state == EnemyState::CHASE && pathfinding->GetPath().empty()) Patrol(dt);
+		else FollowPath(dt);
 	}
 
 	anims.Update(dt);
@@ -185,6 +190,7 @@ void Enemy::Revive()
 	CreateBody();
 	pbody->listener = this;
 	pbody->ctype = ColliderType::ENEMY;
+	SetCollisionFilter();
 	renderable = true;
 	state = EnemyState::PATROL;
 	anims.SetCurrent(moveAnim);
@@ -257,4 +263,20 @@ bool Enemy::CleanUp()
 		texture = nullptr;
 	}
 	return true;
+}
+
+// Filtro de colisión: los enemigos son el grupo 2 y chocan con todo excepto con el grupo 2 (otros enemigos)
+void Enemy::SetCollisionFilter()
+{
+	const uint64_t ENEMY_CATEGORY = 0x0002;
+
+	b2ShapeId shapes[4];
+	int count = b2Body_GetShapes(pbody->body, shapes, 4);
+	for (int i = 0; i < count; i++)
+	{
+		b2Filter filter = b2Shape_GetFilter(shapes[i]);
+		filter.categoryBits = ENEMY_CATEGORY;
+		filter.maskBits = ~ENEMY_CATEGORY;   // ~ invierte los bits: "todos los grupos menos el 2"
+		b2Shape_SetFilter(shapes[i], filter);
+	}
 }

@@ -40,6 +40,9 @@ public:
 	// Lo llama un enemigo al morir: recargar munición (y más adelante, el sonido)
 	void OnEnemyKilled();
 
+	// Lo llama un checkpoint al activarse: sonido y autoguardado
+	void OnCheckpointActivated();
+
 	// Lo usan los enemigos para saber dónde está el player
 	Vector2D GetPlayerPosition() const;
 
@@ -55,6 +58,14 @@ private:
 	SDL_Texture* helpTexture = nullptr;
 	bool showHelp = false;
 
+	// icono del contador de shurikens
+	SDL_Texture* hudShuriken = nullptr;   
+	int hudIconSize = 8;
+	void DrawHUD();
+
 	// L04: TODO 3a: Declare a player as a member of Scene.h
 	std::shared_ptr<Player> player;
+
+	int enemyDeathFxId = 0;
+	int checkpointFxId = 0;
 };

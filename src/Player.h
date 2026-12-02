@@ -62,6 +62,7 @@ public:
 	bool HasCheckpoint() const { return hasCheckpoint; }
 	Vector2D GetCheckpoint() const { return checkpointPos; }
 	int GetAmmo() const { return ammo; }
+	int GetMaxAmmo() const { return maxAmmo; }
 	void LoadState(const Vector2D& pos, bool savedHasCheckpoint, const Vector2D& savedCheckpoint, int savedAmmo);
 
 	// L08: TODO 6: Define OnCollision function for the player.
@@ -99,6 +100,9 @@ private:
 	int doubleJumpFxId = 0;
 	int jumpsLeft = 0;      
 	int deathFxId = 0;
+	int dashFxId = 0;
+	int downDashFxId = 0;
+	int shootFxId = 0;
 	bool isReversed = false;
 	bool isDead = false;
 	Vector2D checkpointPos;        // último checkpoint activado
@@ -137,4 +141,6 @@ private:
 	bool downDashFalling = false;   // sigue cayendo tras un dash hacia abajo, hasta tocar suelo
 	float landTime = 0.0f;          // cuánto dura el sprite de aterrizaje (config)
 	float landTimer = 0.0f;         // tiempo que le queda al sprite de aterrizaje
+	float readyFlashTime = 0.0f;    // cuánto dura el brillo de "dash listo" (config)
+	float readyFlashTimer = 0.0f;   // tiempo que le queda al brillo actual
 };
