@@ -14,6 +14,12 @@
 #include <algorithm>
 #include "Textures.h"
 #include "Enemy.h"
+#include "Checkpoint.h"
+
+#include <cmath>
+
+// Ruta relativa: se guarda junto al .exe (y al config.xml), nunca dentro de Assets/
+static const char* SAVE_FILE = "savegame.xml";
 
 Scene::Scene() : Module()
 {
@@ -44,6 +50,8 @@ bool Scene::Start()
 {
 	// Música del nivel, ruta desde config.xml
 	Engine::GetInstance().audio->PlayMusic(configParameters.child("music").attribute("path").as_string());
+	enemyDeathFxId = Engine::GetInstance().audio->LoadFx(configParameters.child("sounds").attribute("enemyDeath").as_string());
+	checkpointFxId = Engine::GetInstance().audio->LoadFx(configParameters.child("sounds").attribute("checkpoint").as_string());
 
 	// Ruta y nombre del mapa leídos de config.xml (<scene><map .../></scene>)
 	std::string mapPath = configParameters.child("map").attribute("path").as_string();
@@ -82,6 +90,9 @@ bool Scene::Start()
 
 	// Imagen del menú de ayuda (H), ruta desde config.xml
 	helpTexture = Engine::GetInstance().textures->Load(configParameters.child("help").attribute("path").as_string());
+	// Icono del contador de shurikens (HUD)
+	hudShuriken = Engine::GetInstance().textures->Load(configParameters.child("hud").attribute("shuriken").as_string());
+	hudIconSize = configParameters.child("hud").attribute("iconSize").as_int(hudIconSize);
 
 	return true;
 }
@@ -99,6 +110,9 @@ bool Scene::Update(float dt)
 	if (Engine::GetInstance().input->GetKey(SDL_SCANCODE_H) == KEY_DOWN) {
 		showHelp = !showHelp;
 	}
+	// F5 guarda y F6 carga
+	if (Engine::GetInstance().input->GetKey(SDL_SCANCODE_F5) == KEY_DOWN) SaveGame();
+	if (Engine::GetInstance().input->GetKey(SDL_SCANCODE_F6) == KEY_DOWN) LoadGame();
 
 	UpdateCamera();
 	return true;
@@ -111,6 +125,8 @@ bool Scene::PostUpdate()
 
 	if(Engine::GetInstance().input->GetKey(SDL_SCANCODE_ESCAPE) == KEY_DOWN)
 		ret = false;
+	
+	DrawHUD();
 
 	// Dibujar el menú de ayuda fijo en pantalla (speed 0 = no se mueve con la cámara)
 	if (showHelp && helpTexture != nullptr) {
@@ -129,7 +145,11 @@ bool Scene::CleanUp()
 		Engine::GetInstance().textures->UnLoad(helpTexture);
 		helpTexture = nullptr;
 	}
-
+	if (hudShuriken != nullptr)
+	{
+		Engine::GetInstance().textures->UnLoad(hudShuriken);
+		hudShuriken = nullptr;
+	}
 	return true;
 }
 
@@ -188,5 +208,128 @@ void Scene::ResetEnemies()
 
 void Scene::OnEnemyKilled()
 {
+	Engine::GetInstance().audio->PlayFx(enemyDeathFxId);
 	player->RefillAmmo();
+}
+void Scene::SaveGame()
+{
+	pugi::xml_document doc;
+	pugi::xml_node root = doc.append_child("savegame");
+
+	// Player
+	pugi::xml_node playerNode = root.append_child("player");
+	playerNode.append_attribute("x") = player->position.getX();
+	playerNode.append_attribute("y") = player->position.getY();
+	playerNode.append_attribute("ammo") = player->GetAmmo();
+	playerNode.append_attribute("hasCheckpoint") = player->HasCheckpoint();
+	playerNode.append_attribute("checkpointX") = player->GetCheckpoint().getX();
+	playerNode.append_attribute("checkpointY") = player->GetCheckpoint().getY();
+
+	// Checkpoints y enemigos: se recorren todas las entidades y se mira de qué tipo es cada una
+	pugi::xml_node checkpointsNode = root.append_child("checkpoints");
+	pugi::xml_node enemiesNode = root.append_child("enemies");
+
+	for (const auto& entity : Engine::GetInstance().entityManager->entities)
+	{
+		if (auto checkpoint = std::dynamic_pointer_cast<Checkpoint>(entity))
+		{
+			pugi::xml_node node = checkpointsNode.append_child("checkpoint");
+			node.append_attribute("x") = checkpoint->position.getX();
+			node.append_attribute("y") = checkpoint->position.getY();
+			node.append_attribute("activated") = checkpoint->IsActivated();
+		}
+		else if (auto enemy = std::dynamic_pointer_cast<Enemy>(entity))
+		{
+			pugi::xml_node node = enemiesNode.append_child("enemy");
+			node.append_attribute("id") = enemy->mapId;
+			node.append_attribute("x") = enemy->position.getX();
+			node.append_attribute("y") = enemy->position.getY();
+			node.append_attribute("dead") = enemy->IsDead();
+		}
+	}
+
+	if (doc.save_file(SAVE_FILE)) LOG("Game saved to %s", SAVE_FILE);
+	else LOG("Could not save the game to %s", SAVE_FILE);
+}
+
+void Scene::LoadGame()
+{
+	pugi::xml_document doc;
+	if (!doc.load_file(SAVE_FILE))
+	{
+		LOG("No save file (%s): nothing to load", SAVE_FILE);
+		return;
+	}
+	pugi::xml_node root = doc.child("savegame");
+
+	// Player
+	pugi::xml_node playerNode = root.child("player");
+	player->LoadState(
+		Vector2D(playerNode.attribute("x").as_float(), playerNode.attribute("y").as_float()),
+		playerNode.attribute("hasCheckpoint").as_bool(),
+		Vector2D(playerNode.attribute("checkpointX").as_float(), playerNode.attribute("checkpointY").as_float()),
+		playerNode.attribute("ammo").as_int());
+
+	// Cada checkpoint busca su línea por posición, y cada enemigo por su id de Tiled
+	for (const auto& entity : Engine::GetInstance().entityManager->entities)
+	{
+		if (auto checkpoint = std::dynamic_pointer_cast<Checkpoint>(entity))
+		{
+			for (pugi::xml_node node : root.child("checkpoints").children("checkpoint"))
+			{
+				if (std::abs(node.attribute("x").as_float() - checkpoint->position.getX()) < 1.0f &&
+					std::abs(node.attribute("y").as_float() - checkpoint->position.getY()) < 1.0f)
+				{
+					checkpoint->SetActivated(node.attribute("activated").as_bool());
+					break;
+				}
+			}
+		}
+		else if (auto enemy = std::dynamic_pointer_cast<Enemy>(entity))
+		{
+			for (pugi::xml_node node : root.child("enemies").children("enemy"))
+			{
+				if (node.attribute("id").as_int() == enemy->mapId)
+				{
+					enemy->LoadState(node.attribute("dead").as_bool(),
+						Vector2D(node.attribute("x").as_float(), node.attribute("y").as_float()));
+					break;
+				}
+			}
+		}
+	}
+
+	LOG("Game loaded from %s", SAVE_FILE);
+}
+
+// Contador de shurikens arriba a la derecha: los que quedan, enteros; los gastados, casi transparentes
+void Scene::DrawHUD()
+{
+	if (hudShuriken == nullptr) return;
+
+	int screenW, screenH;
+	Engine::GetInstance().window->GetWindowSize(screenW, screenH);
+	float scale = Engine::GetInstance().window->GetScale();
+
+	int maxAmmo = player->GetMaxAmmo();
+	int ammo = player->GetAmmo();
+	int step = hudIconSize + 2;   // icono + 2 px de separación
+	int margin = 6;
+
+	// Coordenadas de pantalla divididas por la escala: DrawTexture con speed 0 las multiplica por la escala
+	int startX = (int)(screenW / scale) - margin - maxAmmo * step;
+	SDL_Rect frame = { 0, 0, hudIconSize, hudIconSize };   // primer fotograma del shuriken
+
+	for (int i = 0; i < maxAmmo; i++)
+	{
+		SDL_SetTextureAlphaMod(hudShuriken, (i < ammo) ? 255 : 60);
+		Engine::GetInstance().render->DrawTexture(hudShuriken, startX + i * step, margin, &frame, false, 0.0f);
+	}
+	SDL_SetTextureAlphaMod(hudShuriken, 255);
+}
+
+void Scene::OnCheckpointActivated()
+{
+	Engine::GetInstance().audio->PlayFx(checkpointFxId);
+	SaveGame();
 }

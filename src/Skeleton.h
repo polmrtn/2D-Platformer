@@ -24,6 +24,7 @@ private:
 	// Velocidad horizontal sin tocar la vertical: la gravedad se encarga de las caídas
 	void SetHorizontalSpeed(float vx);
 	bool IsOnGround() const;
+	bool CanWalk(int dir) const;   // delante (dir = 1 derecha, -1 izquierda) no hay pared ni borde
 
 	int patrolDir = 1;   // 1 derecha, -1 izquierda
 };

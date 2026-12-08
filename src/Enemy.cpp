@@ -35,6 +35,7 @@ bool Enemy::Start()
 	CreateBody();
 	pbody->listener = this;
 	pbody->ctype = ColliderType::ENEMY;
+	SetCollisionFilter();
 
 	int x, y;
 	pbody->GetPosition(x, y);
@@ -66,7 +67,11 @@ bool Enemy::Update(float dt)
 	else
 	{
 		UpdatePath(dt);
-		FollowPath(dt);
+
+		// Persiguiendo pero sin camino posible (por ejemplo, el player está en una plataforma más alta
+		// y el esqueleto no puede subir): sigue patrullando en vez de quedarse quieto
+		if (state == EnemyState::CHASE && pathfinding->GetPath().empty()) Patrol(dt);
+		else FollowPath(dt);
 	}
 
 	anims.Update(dt);
@@ -87,10 +92,16 @@ void Enemy::UpdateState()
 			repathTimer = 0.0f;   // calcular el camino ya, sin esperar
 		}
 	}
-	else if (state == EnemyState::CHASE)
+	// Para dejar de perseguir hay que alejarse un 25 % más que el radio (histéresis): rondar el borde no lo hace dudar
+	else if (state == EnemyState::CHASE && distance > perception * 1.25f)
 	{
-		state = EnemyState::RETURN;
-		repathTimer = 0.0f;
+		// Sin camino ya estaba patrullando (el player era inalcanzable): sigue patrullando, sin volver
+		if (pathfinding->GetPath().empty()) state = EnemyState::PATROL;
+		else
+		{
+			state = EnemyState::RETURN;
+			repathTimer = 0.0f;
+		}
 	}
 	else if (state == EnemyState::RETURN && (spawnPos - position).magnitude() < 4.0f)
 	{
@@ -157,7 +168,7 @@ Vector2D Enemy::TileCenter(const Vector2D& tile) const
 	return Vector2D(world.getX() + map->GetTileWidth() / 2.0f, world.getY() + map->GetTileHeight() / 2.0f);
 }
 
-void Enemy::Kill()
+void Enemy::Kill(bool notifyScene)
 {
 	if (state == EnemyState::DEAD) return;
 
@@ -172,34 +183,57 @@ void Enemy::Kill()
 		Engine::GetInstance().physics->DeletePhysBody(pbody);
 		pbody = nullptr;
 	}
+
 	// Avisar a la escena: así la bala y el dash recargan la munición por el mismo sitio
-	Engine::GetInstance().scene->OnEnemyKilled();
+	if (notifyScene) Engine::GetInstance().scene->OnEnemyKilled();
 
 	LOG("%s %d killed", name.c_str(), mapId);
 }
 
-void Enemy::ResetToSpawn()
+void Enemy::Revive()
 {
-	// Muerto: revivir con un cuerpo nuevo en su punto de Tiled, visible y con su animación de moverse
-	if (state == EnemyState::DEAD)
-	{
-		position = mapPos;
-		CreateBody();
-		pbody->listener = this;
-		pbody->ctype = ColliderType::ENEMY;
-		renderable = true;
-		anims.SetCurrent(moveAnim);
-	}
+	position = mapPos;
+	CreateBody();
+	pbody->listener = this;
+	pbody->ctype = ColliderType::ENEMY;
+	SetCollisionFilter();
+	renderable = true;
+	state = EnemyState::PATROL;
+	anims.SetCurrent(moveAnim);
+}
 
-	pbody->SetPosition((int)homePos.getX(), (int)homePos.getY());
+void Enemy::PlaceAt(const Vector2D& pos)
+{
+	pbody->SetPosition((int)pos.getX(), (int)pos.getY());
 	Engine::GetInstance().physics->SetLinearVelocity(pbody, 0.0f, 0.0f);
-	b2Body_SetAwake(pbody->body, true);
+	b2Body_SetAwake(pbody->body, true);   // como con el player: que Box2D no lo deje "dormido"
 
-	position = homePos;
+	position = pos;
 	spawnPos = homePos;
 	state = EnemyState::PATROL;
 	pathfinding->ClearPath();
 	repathTimer = 0.0f;
+}
+
+void Enemy::ResetToSpawn()
+{
+	if (state == EnemyState::DEAD) Revive();
+	PlaceAt(homePos);
+}
+
+void Enemy::LoadState(bool dead, const Vector2D& pos)
+{
+	// Muerto en la partida guardada: sigue muerto, sin animación (ya estaba muerto) y sin recargar munición
+	if (dead)
+	{
+		Kill(false);
+		renderable = false;
+		return;
+	}
+
+	// Vivo: si ahora está muerto, revivirlo; después, a la posición guardada
+	if (state == EnemyState::DEAD) Revive();
+	PlaceAt(pos);
 }
 
 bool Enemy::Draw()
@@ -235,4 +269,20 @@ bool Enemy::CleanUp()
 		texture = nullptr;
 	}
 	return true;
+}
+
+// Filtro de colisión: los enemigos son el grupo 2 y chocan con todo excepto con el grupo 2 (otros enemigos)
+void Enemy::SetCollisionFilter()
+{
+	const uint64_t ENEMY_CATEGORY = 0x0002;
+
+	b2ShapeId shapes[4];
+	int count = b2Body_GetShapes(pbody->body, shapes, 4);
+	for (int i = 0; i < count; i++)
+	{
+		b2Filter filter = b2Shape_GetFilter(shapes[i]);
+		filter.categoryBits = ENEMY_CATEGORY;
+		filter.maskBits = ~ENEMY_CATEGORY;   // ~ invierte los bits: "todos los grupos menos el 2"
+		b2Shape_SetFilter(shapes[i], filter);
+	}
 }

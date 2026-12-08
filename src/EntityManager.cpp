@@ -145,11 +145,15 @@ bool EntityManager::PostUpdate()
 {
 	bool ret = true;
 
-	// Rendering only, once every entity's Update() for this frame has run
+	// Primero todo lo demás (checkpoints, enemigos, balas…) y el player el último, para que quede por delante
 	for (const auto& entity : entities)
 	{
-		if (entity->active == false) continue;
-		if (entity->renderable == false) continue;
+		if (!entity->active || !entity->renderable || entity->type == EntityType::PLAYER) continue;
+		ret = ret && entity->Draw();
+	}
+	for (const auto& entity : entities)
+	{
+		if (!entity->active || !entity->renderable || entity->type != EntityType::PLAYER) continue;
 		ret = ret && entity->Draw();
 	}
 

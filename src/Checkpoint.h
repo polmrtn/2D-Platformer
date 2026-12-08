@@ -19,8 +19,11 @@ public:
 
     void OnSensorBegin(b2ShapeId sensor, PhysBody* other) override;
 
-    // position = el punto de Tiled: centro de la base del sprite (donde se apoya en el suelo)
+    // Guardar y cargar partida
+    bool IsActivated() const { return activated; }
+    void SetActivated(bool on);
 
+    
 private:
 
     bool activated = false;

@@ -85,6 +85,7 @@ bool Player::Update(float dt)
 	}
 
 	if (shootAnimTimer > 0.0f) shootAnimTimer -= dt;
+	if (readyFlashTimer > 0.0f) readyFlashTimer -= dt;
 	if (landTimer > 0.0f) landTimer -= dt;
 	UpdateAnimation();
 
@@ -105,12 +106,20 @@ bool Player::Update(float dt)
 
 bool Player::Draw()
 {
-	// L08: TODO 5: Add physics to the player - updated player position using physics
-	// L04: TODO 4: Render the player texture at its current position
-
-	// L10: TODO 6: Draw the current animation frame instead of the whole spritesheet
 	SDL_Rect currentFrame = anims.GetCurrentFrame();
 	Engine::GetInstance().render->DrawTexture(texture, (int)position.getX() - texW / 2, (int)position.getY() - texH / 2,&currentFrame, isReversed);
+
+	// Brillo de "dash hacia abajo listo": el mismo fotograma otra vez, en modo aditivo, que se va apagando
+	if (readyFlashTimer > 0.0f && readyFlashTime > 0.0f)
+	{
+		Uint8 alpha = (Uint8)(255.0f * readyFlashTimer / readyFlashTime);
+		SDL_SetTextureBlendMode(texture, SDL_BLENDMODE_ADD);
+		SDL_SetTextureAlphaMod(texture, alpha);
+		Engine::GetInstance().render->DrawTexture(texture, (int)position.getX() - texW / 2, (int)position.getY() - texH / 2, &currentFrame, isReversed);
+		// Dejar la textura como estaba para el siguiente frame
+		SDL_SetTextureAlphaMod(texture, 255);
+		SDL_SetTextureBlendMode(texture, SDL_BLENDMODE_BLEND);
+	}
 
 
 	return true;
@@ -133,6 +142,7 @@ void Player::Load() {
 	downDashDuration = dash.attribute("downDuration").as_float(downDashDuration);
 	downDashCooldown = dash.attribute("downCooldown").as_float(downDashCooldown);
 	landTime = dash.attribute("landTime").as_float(landTime);
+	readyFlashTime = dash.attribute("readyFlash").as_float(readyFlashTime);
 
 	maxAmmo = parameters.child("shoot").attribute("ammo").as_int(maxAmmo);
 	shootAnimTime = parameters.child("shoot").attribute("animTime").as_float(shootAnimTime);
@@ -151,6 +161,9 @@ void Player::Load() {
 	jumpFxId = Engine::GetInstance().audio->LoadFx(parameters.child("sounds").attribute("jump").as_string());
 	deathFxId = Engine::GetInstance().audio->LoadFx(parameters.child("sounds").attribute("death").as_string());
 	doubleJumpFxId = Engine::GetInstance().audio->LoadFx(parameters.child("sounds").attribute("doubleJump").as_string());
+	dashFxId = Engine::GetInstance().audio->LoadFx(parameters.child("sounds").attribute("dash").as_string());
+	downDashFxId = Engine::GetInstance().audio->LoadFx(parameters.child("sounds").attribute("downDash").as_string());
+	shootFxId = Engine::GetInstance().audio->LoadFx(parameters.child("sounds").attribute("shoot").as_string());
 
 }
 bool Player::CleanUp()
@@ -192,9 +205,6 @@ void Player::OnCollision(PhysBody* physA, PhysBody* physB)
 	{ 
 	case ColliderType::PLATFORM:
 		LOG("Collision PLATFORM %d", isGrounded);
-		
-		
-		
 		break;
 	case ColliderType::ITEM:
 		
@@ -205,7 +215,6 @@ void Player::OnCollision(PhysBody* physA, PhysBody* physB)
 		physB->listener->Destroy(); 
 
 		LOG("Collision ITEM");
-
 		break;
 
 	case ColliderType::ENEMY:
@@ -219,7 +228,9 @@ void Player::OnCollision(PhysBody* physA, PhysBody* physB)
 
 			isDownDashing = false;
 			downDashFalling = false;
-			airDashAvailable = true;   // recupera el dash lateral, para poder encadenar
+			downDashCooldownTimer = 0.0f;   // matar recarga el dash hacia abajo: se pueden encadenar enemigos
+			readyFlashTimer = readyFlashTime;   // matar recarga el dash: también brilla
+			airDashAvailable = true;   // recupera también el dash lateral
 			Engine::GetInstance().physics->SetLinearVelocity(pbody, 0.0f, -jumpSpeed);
 			b2Body_SetAwake(pbody->body, true);
 		}
@@ -354,6 +365,7 @@ void Player::Dash(float dt)
 	if (dashRequested && !isDashing && !isDownDashing && (isGrounded || airDashAvailable))
 	{
 		isDashing = true;
+		Engine::GetInstance().audio->PlayFx(dashFxId);
 		downDashFalling = false;
 		dashTimer = dashDuration;
 		dashDir = isReversed ? -1 : 1;              // hacia donde mira el player
@@ -373,14 +385,19 @@ void Player::Dash(float dt)
 
 void Player::DownDash(float dt)
 {
-	// La recarga se descuenta siempre, haya dash o no
-	if (downDashCooldownTimer > 0.0f) downDashCooldownTimer -= dt;
+	// La recarga se descuenta siempre; en el frame en que termina, el ninja brilla
+	if (downDashCooldownTimer > 0.0f)
+	{
+		downDashCooldownTimer -= dt;
+		if (downDashCooldownTimer <= 0.0f) readyFlashTimer = readyFlashTime;
+	}
 
 	// Empezar: solo en el aire y con la recarga terminada (también en pleno dash lateral)
 	if (downDashRequested && !isGrounded && !isDownDashing && downDashCooldownTimer <= 0.0f)
 	{
 		isDashing = false;   // si venía de un dash lateral, se corta y pasa al de abajo
 		isDownDashing = true;
+		Engine::GetInstance().audio->PlayFx(downDashFxId);
 		downDashFalling = true;
 		downDashTimer = downDashDuration;
 		downDashCooldownTimer = downDashCooldown;
@@ -413,6 +430,7 @@ void Player::Shoot()
 
 	shootAnimTimer = shootAnimTime;   // mostrar la pose de disparo un momento
 	ammo--;
+	Engine::GetInstance().audio->PlayFx(shootFxId);
 	LOG("Shoot: ammo %d/%d", ammo, maxAmmo);
 }
 
@@ -472,6 +490,7 @@ void Player::Respawn() {
 	isDownDashing = false;
 	landTimer = 0.0f;
 	downDashCooldownTimer = 0.0f;
+	readyFlashTimer = 0.0f;
 	RefillAmmo();
 	// Los enemigos vivos vuelven a su sitio
 	Engine::GetInstance().scene->ResetEnemies();
@@ -483,6 +502,30 @@ void Player::SetCheckpoint(const Vector2D& pos)
 	hasCheckpoint = true;
 }
 
+void Player::LoadState(const Vector2D& pos, bool savedHasCheckpoint, const Vector2D& savedCheckpoint, int savedAmmo)
+{
+	hasCheckpoint = savedHasCheckpoint;
+	checkpointPos = savedCheckpoint;
+	ammo = savedAmmo;
+
+	// Cortar cualquier acción en marcha (morir, dashes, aterrizaje)
+	isDead = false;
+	isDashing = false;
+	isDownDashing = false;
+	downDashFalling = false;
+	airDashAvailable = true;
+	downDashCooldownTimer = 0.0f;
+	landTimer = 0.0f;
+	readyFlashTimer = 0.0f;
+
+	// Colocar el cuerpo en la posición guardada (es el centro, igual que "position")
+	pbody->SetPosition((int)pos.getX(), (int)pos.getY());
+	Engine::GetInstance().physics->SetLinearVelocity(pbody, 0, 0);
+	b2Body_SetAwake(pbody->body, true);
+	position = pos;
+	anims.SetCurrent("idle");
+}
+
 // F10: activa / desactiva el god mode
 void Player::ToggleGodMode()
 {
@@ -492,6 +535,7 @@ void Player::ToggleGodMode()
 	isDownDashing = false;
 	landTimer = 0.0f;
 	downDashCooldownTimer = 0.0f;
+	readyFlashTimer = 0.0f;
 
 	// Sin gravedad en god mode; gravedad normal al salir
 	b2Body_SetGravityScale(pbody->body, godMode ? 0.0f : gravityScale);

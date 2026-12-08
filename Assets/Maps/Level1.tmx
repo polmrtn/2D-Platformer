@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<map version="1.10" tiledversion="1.12.2" orientation="orthogonal" renderorder="right-down" width="32" height="180" tilewidth="16" tileheight="16" infinite="0" nextlayerid="9" nextobjectid="16">
+<map version="1.10" tiledversion="1.12.2" orientation="orthogonal" renderorder="right-down" width="32" height="180" tilewidth="16" tileheight="16" infinite="0" nextlayerid="9" nextobjectid="44">
  <tileset firstgid="1" name="Dungeon" tilewidth="16" tileheight="16" tilecount="187" columns="17">
   <image source="Game_Assets.png" width="272" height="176"/>
  </tileset>
@@ -5811,7 +5811,7 @@
    <tile gid="14"/>
   </data>
  </layer>
- <layer id="2" name="Platforms" width="32" height="180" locked="1">
+ <layer id="2" name="Platforms" width="32" height="180">
   <properties>
    <property name="Draw" type="bool" value="true"/>
   </properties>
@@ -7016,10 +7016,10 @@
    <tile/>
    <tile/>
    <tile/>
-   <tile gid="81"/>
-   <tile gid="88"/>
-   <tile gid="63"/>
    <tile/>
+   <tile gid="64"/>
+   <tile gid="88"/>
+   <tile gid="80"/>
    <tile/>
    <tile/>
    <tile/>
@@ -7042,6 +7042,7 @@
    <tile/>
    <tile/>
    <tile gid="36"/>
+   <tile/>
    <tile/>
    <tile/>
    <tile/>
@@ -7056,7 +7057,6 @@
    <tile/>
    <tile/>
    <tile/>
-   <tile/>
    <tile gid="35"/>
    <tile/>
    <tile/>
@@ -7078,12 +7078,12 @@
    <tile gid="81"/>
    <tile gid="88"/>
    <tile gid="63"/>
+   <tile/>
    <tile gid="81"/>
    <tile gid="88"/>
    <tile gid="80"/>
    <tile/>
    <tile/>
-   <tile/>
    <tile gid="81"/>
    <tile gid="88"/>
    <tile gid="63"/>
@@ -7111,8 +7111,8 @@
    <tile gid="97"/>
    <tile/>
    <tile/>
-   <tile gid="97"/>
    <tile/>
+   <tile gid="97"/>
    <tile/>
    <tile/>
    <tile/>
@@ -7234,7 +7234,7 @@
    <tile/>
    <tile/>
    <tile gid="36"/>
-   <tile/>
+   <tile gid="63"/>
    <tile/>
    <tile/>
    <tile/>
@@ -7266,7 +7266,7 @@
    <tile/>
    <tile/>
    <tile gid="36"/>
-   <tile/>
+   <tile gid="63"/>
    <tile/>
    <tile/>
    <tile/>
@@ -7298,7 +7298,7 @@
    <tile/>
    <tile/>
    <tile gid="36"/>
-   <tile/>
+   <tile gid="80"/>
    <tile/>
    <tile/>
    <tile/>
@@ -7330,7 +7330,7 @@
    <tile/>
    <tile/>
    <tile gid="36"/>
-   <tile/>
+   <tile gid="80"/>
    <tile/>
    <tile gid="47"/>
    <tile/>
@@ -7362,14 +7362,14 @@
    <tile/>
    <tile/>
    <tile gid="36"/>
-   <tile/>
+   <tile gid="80"/>
    <tile/>
    <tile gid="104"/>
    <tile gid="104"/>
    <tile gid="105"/>
    <tile gid="104"/>
-   <tile gid="47"/>
-   <tile/>
+   <tile gid="104"/>
+   <tile gid="63"/>
    <tile/>
    <tile/>
    <tile/>
@@ -7394,14 +7394,14 @@
    <tile/>
    <tile/>
    <tile gid="36"/>
-   <tile/>
+   <tile gid="63"/>
    <tile/>
    <tile gid="105"/>
    <tile gid="121"/>
    <tile gid="121"/>
    <tile gid="104"/>
    <tile gid="121"/>
-   <tile/>
+   <tile gid="80"/>
    <tile/>
    <tile/>
    <tile/>
@@ -7426,7 +7426,7 @@
    <tile/>
    <tile/>
    <tile gid="36"/>
-   <tile/>
+   <tile gid="63"/>
    <tile/>
    <tile/>
    <tile/>
@@ -7458,7 +7458,7 @@
    <tile gid="37"/>
    <tile gid="37"/>
    <tile gid="19"/>
-   <tile/>
+   <tile gid="80"/>
    <tile/>
    <tile/>
    <tile/>
@@ -8291,7 +8291,7 @@
    <tile/>
    <tile gid="36"/>
    <tile gid="46"/>
-   <tile gid="47"/>
+   <tile gid="121"/>
    <tile gid="103"/>
    <tile gid="104"/>
    <tile gid="105"/>
@@ -11578,7 +11578,7 @@
    <tile/>
   </data>
  </layer>
- <layer id="4" name="Decoracion" width="32" height="180">
+ <layer id="4" name="Decoracion" width="32" height="180" locked="1">
   <properties>
    <property name="Draw" type="bool" value="true"/>
   </properties>
@@ -18551,6 +18551,7 @@
    <tile/>
    <tile/>
    <tile/>
+   <tile/>
    <tile gid="193"/>
    <tile gid="188"/>
    <tile gid="192"/>
@@ -18559,7 +18560,6 @@
    <tile/>
    <tile/>
    <tile/>
-   <tile/>
    <tile gid="188"/>
    <tile/>
    <tile/>
@@ -18577,6 +18577,7 @@
    <tile/>
    <tile/>
    <tile gid="188"/>
+   <tile/>
    <tile/>
    <tile/>
    <tile/>
@@ -18591,7 +18592,6 @@
    <tile/>
    <tile/>
    <tile/>
-   <tile/>
    <tile gid="188"/>
    <tile/>
    <tile/>
@@ -18613,10 +18613,10 @@
    <tile gid="193"/>
    <tile gid="188"/>
    <tile gid="192"/>
+   <tile/>
    <tile gid="193"/>
    <tile gid="188"/>
    <tile gid="192"/>
-   <tile/>
    <tile/>
    <tile/>
    <tile gid="193"/>
@@ -18646,16 +18646,16 @@
    <tile gid="191"/>
    <tile/>
    <tile/>
-   <tile gid="191"/>
-   <tile/>
-   <tile/>
-   <tile/>
-   <tile/>
    <tile/>
    <tile gid="191"/>
    <tile/>
    <tile/>
    <tile/>
+   <tile/>
+   <tile gid="191"/>
+   <tile/>
+   <tile/>
+   <tile/>
    <tile gid="188"/>
    <tile/>
    <tile/>
@@ -18769,7 +18769,7 @@
    <tile/>
    <tile/>
    <tile gid="188"/>
-   <tile/>
+   <tile gid="192"/>
    <tile/>
    <tile/>
    <tile/>
@@ -18801,7 +18801,7 @@
    <tile/>
    <tile/>
    <tile gid="188"/>
-   <tile/>
+   <tile gid="192"/>
    <tile/>
    <tile/>
    <tile/>
@@ -18833,7 +18833,7 @@
    <tile/>
    <tile/>
    <tile gid="188"/>
-   <tile/>
+   <tile gid="192"/>
    <tile/>
    <tile/>
    <tile/>
@@ -18865,7 +18865,7 @@
    <tile/>
    <tile/>
    <tile gid="188"/>
-   <tile/>
+   <tile gid="192"/>
    <tile/>
    <tile gid="189"/>
    <tile/>
@@ -18897,21 +18897,21 @@
    <tile/>
    <tile/>
    <tile gid="188"/>
+   <tile gid="192"/>
+   <tile/>
+   <tile gid="188"/>
+   <tile gid="188"/>
+   <tile gid="188"/>
+   <tile gid="188"/>
+   <tile gid="188"/>
    <tile/>
    <tile/>
-   <tile gid="188"/>
-   <tile gid="188"/>
-   <tile gid="188"/>
-   <tile gid="188"/>
+   <tile/>
+   <tile/>
+   <tile/>
+   <tile/>
+   <tile/>
    <tile gid="189"/>
-   <tile/>
-   <tile/>
-   <tile/>
-   <tile/>
-   <tile/>
-   <tile/>
-   <tile/>
-   <tile gid="189"/>
    <tile gid="188"/>
    <tile/>
    <tile/>
@@ -18929,7 +18929,7 @@
    <tile/>
    <tile/>
    <tile gid="188"/>
-   <tile/>
+   <tile gid="192"/>
    <tile/>
    <tile gid="188"/>
    <tile gid="188"/>
@@ -18961,7 +18961,7 @@
    <tile/>
    <tile/>
    <tile gid="188"/>
-   <tile/>
+   <tile gid="192"/>
    <tile/>
    <tile/>
    <tile/>
@@ -18993,7 +18993,7 @@
    <tile gid="188"/>
    <tile gid="188"/>
    <tile gid="188"/>
-   <tile/>
+   <tile gid="192"/>
    <tile/>
    <tile/>
    <tile/>
@@ -19826,7 +19826,7 @@
    <tile/>
    <tile gid="188"/>
    <tile gid="189"/>
-   <tile gid="189"/>
+   <tile gid="188"/>
    <tile gid="188"/>
    <tile gid="188"/>
    <tile gid="188"/>
@@ -23113,7 +23113,7 @@
    <tile/>
   </data>
  </layer>
- <layer id="7" name="Navigation" width="32" height="180" visible="0">
+ <layer id="7" name="Navigation" width="32" height="180" visible="0" locked="1">
   <properties>
    <property name="Collision" type="bool" value="false"/>
    <property name="Draw" type="bool" value="false"/>
@@ -24320,6 +24320,7 @@
    <tile/>
    <tile/>
    <tile/>
+   <tile/>
    <tile gid="193"/>
    <tile gid="188"/>
    <tile gid="192"/>
@@ -24328,7 +24329,6 @@
    <tile/>
    <tile/>
    <tile/>
-   <tile/>
    <tile gid="188"/>
    <tile/>
    <tile/>
@@ -24346,6 +24346,7 @@
    <tile/>
    <tile/>
    <tile gid="188"/>
+   <tile/>
    <tile/>
    <tile/>
    <tile/>
@@ -24360,7 +24361,6 @@
    <tile/>
    <tile/>
    <tile/>
-   <tile/>
    <tile gid="188"/>
    <tile/>
    <tile/>
@@ -24382,10 +24382,10 @@
    <tile gid="193"/>
    <tile gid="188"/>
    <tile gid="192"/>
+   <tile/>
    <tile gid="193"/>
    <tile gid="188"/>
    <tile gid="192"/>
-   <tile/>
    <tile/>
    <tile/>
    <tile gid="193"/>
@@ -24415,8 +24415,8 @@
    <tile gid="191"/>
    <tile/>
    <tile/>
-   <tile gid="191"/>
    <tile/>
+   <tile gid="191"/>
    <tile/>
    <tile/>
    <tile/>
@@ -28882,12 +28882,12 @@
    <tile/>
   </data>
  </layer>
- <objectgroup id="5" name="Spawn">
+ <objectgroup id="5" name="Spawn" locked="1">
   <object id="1" name="player" x="45.3333" y="108.5">
    <point/>
   </object>
  </objectgroup>
- <objectgroup id="6" name="Checkpoints">
+ <objectgroup id="6" name="Checkpoints" locked="1">
   <object id="3" x="113.22" y="892.583">
    <point/>
   </object>
@@ -28896,16 +28896,97 @@
   </object>
  </objectgroup>
  <objectgroup id="8" name="Enemies">
-  <object id="8" type="bat" x="345.333" y="262">
+  <object id="8" type="bat" x="241.333" y="182.667">
    <point/>
   </object>
-  <object id="9" type="bat" x="298" y="388">
+  <object id="9" type="bat" x="227.333" y="371.333">
    <point/>
   </object>
   <object id="12" type="skeleton" x="339.833" y="314.208">
    <point/>
   </object>
-  <object id="14" type="skeletons" x="217.455" y="765.818">
+  <object id="14" type="skeleton" x="232" y="766.182">
+   <point/>
+  </object>
+  <object id="16" type="bat" x="281.333" y="409.667">
+   <point/>
+  </object>
+  <object id="17" type="skeleton" x="204.333" y="893.667">
+   <point/>
+  </object>
+  <object id="18" type="bat" x="302" y="845">
+   <point/>
+  </object>
+  <object id="19" type="skeleton" x="207.667" y="1118.67">
+   <point/>
+  </object>
+  <object id="20" type="bat" x="246.667" y="993.667">
+   <point/>
+  </object>
+  <object id="21" type="skeleton" x="280.333" y="1182.67">
+   <point/>
+  </object>
+  <object id="22" type="skeleton" x="234.666" y="1231">
+   <point/>
+  </object>
+  <object id="23" type="bat" x="276" y="1309.33">
+   <point/>
+  </object>
+  <object id="24" type="skeleton" x="191.667" y="1374.33">
+   <point/>
+  </object>
+  <object id="25" type="skeleton" x="262" y="1374">
+   <point/>
+  </object>
+  <object id="26" type="skeleton" x="285.667" y="1438.67">
+   <point/>
+  </object>
+  <object id="27" type="bat" x="192.333" y="1460.33">
+   <point/>
+  </object>
+  <object id="28" type="bat" x="236.667" y="1513.33">
+   <point/>
+  </object>
+  <object id="29" type="skeleton" x="178" y="1598.67">
+   <point/>
+  </object>
+  <object id="30" type="skeleton" x="309.667" y="1773.33">
+   <point/>
+  </object>
+  <object id="31" type="bat" x="186.333" y="1665.67">
+   <point/>
+  </object>
+  <object id="32" type="bat" x="258.333" y="1650.67">
+   <point/>
+  </object>
+  <object id="33" type="skeleton" x="301.333" y="1900.67">
+   <point/>
+  </object>
+  <object id="34" type="bat" x="211.333" y="1799">
+   <point/>
+  </object>
+  <object id="36" type="bat" x="205.333" y="2023.67">
+   <point/>
+  </object>
+  <object id="37" type="bat" x="301.333" y="2049">
+   <point/>
+  </object>
+  <object id="38" type="bat" x="259.667" y="2299.33">
+   <point/>
+  </object>
+  <object id="39" type="skeleton" x="358.667" y="2381.33">
+   <point/>
+  </object>
+  <object id="40" type="skeleton" x="289.333" y="2604.67">
+   <point/>
+  </object>
+  <object id="41" type="bat" x="265.333" y="2426.67">
+   <point/>
+  </object>
+  <object id="42" type="bat" x="263.667" y="2529">
+   <point/>
+  </object>
+  <object id="43" type="bat" x="278.667" y="2702">
    <point/>
   </object>
  </objectgroup>
