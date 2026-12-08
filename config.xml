@@ -1,7 +1,7 @@
 <!-- Config file for the engine -->
 <config>
   <engine>
-    <title value="Project Platformer"/>
+    <title value="Ninja Dive"/>
     <targetFrameRate value="60"/>
 	<debugFrameRate value="30"/>
   </engine>

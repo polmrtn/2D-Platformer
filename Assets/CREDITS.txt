@@ -8,13 +8,31 @@ File: Assets/Maps/Game_Assets.png
 Character: "2D Complete Platformer Character Pack" by Ariel Oliveira (oarielg)
 https://oarielg.itch.io/2d-complete-platformer-character-pack
 Licence: free (name your own price), no explicit licence.
-File: Assets/Textures/player_sprites.png
+File: Assets/Textures/player_sprites.png (original frames)
 
-Music and sound effects: taken from OpenGameArt
+Music and sound effects (Alpha): taken from OpenGameArt
 https://opengameart.org/
 Files: Assets/Audio/Music/dungeon.wav
        Assets/Audio/Fx/jump.wav
        Assets/Audio/Fx/doublejump.wav
        Assets/Audio/Fx/death.wav
 
-Collision tileset and help panel (MapMetadata16.png, help.png): made by the team.
+Sound effects (Beta):
+- Assets/Audio/Fx/dash.wav, downdash.wav, shoot.wav
+  From "SFX: The Ultimate 2017 16 bit Mini pack" by phoenix1291 (SwissArcadeGameEntertainment)
+  https://opengameart.org/content/sfx-the-ultimate-2017-16-bit-mini-pack
+  Licence: CC0
+- Assets/Audio/Fx/enemydeath.wav, checkpoint.wav
+  From "80 CC0 RPG SFX" by rubberduck
+  https://opengameart.org/content/80-cc0-rpg-sfx
+  Licence: CC0
+
+
+OWN ASSETS (made by Pol Martín)
+
+- Bat: Assets/Textures/bat.png, bat.tsx
+- Skeleton: Assets/Textures/skeleton.png, skeleton.tsx
+- Checkpoint: Assets/Textures/checkpoint.png, checkpoint.tsx
+- Shuriken: Assets/Textures/shuriken.png, shuriken.tsx
+- New player frames in Assets/Textures/player_sprites.png: dash, dive attack and landing
+- Collision tileset and help panel: Assets/Maps/MapMetadata16.png, Assets/Textures/help.png
